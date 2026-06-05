@@ -1,26 +1,380 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Advanced IPDR Analyzer with Geolocation</title>
+  <title>SURKSHAVED IPDR ANALYZER</title>
   <!-- Cyberpunk premium Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      /* DEFAULT: Cyberpunk Theme variables */
+      --app-bg: linear-gradient(135deg, #060913 0%, #0c1220 50%, #171d30 100%);
+      --app-text: #ffffff;
+      --app-text-muted: #9fb6d3;
+      --app-accent: #00d4ff;
+      --app-accent-hover: #0fe0ff;
+      --app-accent-glow: rgba(0, 212, 255, 0.45);
+      --app-accent-gradient: linear-gradient(135deg, #00d4ff, #0fa8ff);
+      --app-panel-bg: rgba(12, 20, 35, 0.85);
+      --app-panel-border: rgba(30, 144, 255, 0.15);
+      --app-panel-shadow: 0 10px 24px rgba(0,0,0,0.3);
+      --app-table-header-bg: linear-gradient(135deg, rgba(15,15,40,0.95), rgba(20,25,50,0.95));
+      --app-table-border: rgba(30, 144, 255, 0.08);
+      --app-table-header-border: rgba(30,144,255,0.25);
+      --app-row-hover: rgba(30,144,255,0.08);
+      --app-row-hover-border: #00d4ff;
+      --app-ctrl-bg: linear-gradient(135deg, rgba(30,144,255,0.06), rgba(0,200,255,0.03));
+      --app-ctrl-border: rgba(30,144,255,0.12);
+      --app-input-bg: rgba(255,255,255,0.05);
+      --app-input-border: rgba(30,144,255,0.15);
+      --app-input-text: #ffffff;
+      --app-tab-active-bg: rgba(30,144,255,0.15);
+      --app-tab-active-color: #00d4ff;
+      --app-tab-active-border: #00d4ff;
+      --app-modal-bg: linear-gradient(135deg, #0a0f1a 0%, #101824 100%);
+      --app-modal-panel-border: rgba(30,144,255,0.15);
+      --app-uploader-bg: #050811;
+      --app-uploader-card-bg: rgba(8, 14, 27, 0.45);
+      --app-uploader-glow-1: #00d4ff;
+      --app-uploader-glow-2: #a855f7;
+      --app-uploader-border: rgba(0, 212, 255, 0.15);
+      --app-slider-track: rgba(255, 255, 255, 0.12);
+    }
+    
+    body.theme-cyber {
+      /* Explicit Cyberpunk overrides if needed, already set in :root */
+    }
+
+    body.theme-dark {
+      --app-bg: linear-gradient(135deg, #0f111a 0%, #141722 50%, #1c2230 100%);
+      --app-text: #e2e8f0;
+      --app-text-muted: #94a3b8;
+      --app-accent: #3b82f6;
+      --app-accent-hover: #60a5fa;
+      --app-accent-glow: rgba(59, 130, 246, 0.4);
+      --app-accent-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      --app-panel-bg: rgba(20, 26, 38, 0.9);
+      --app-panel-border: rgba(255, 255, 255, 0.08);
+      --app-panel-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      --app-table-header-bg: linear-gradient(135deg, #1e293b, #0f172a);
+      --app-table-border: rgba(255, 255, 255, 0.05);
+      --app-table-header-border: rgba(59, 130, 246, 0.3);
+      --app-row-hover: rgba(59, 130, 246, 0.08);
+      --app-row-hover-border: #3b82f6;
+      --app-ctrl-bg: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --app-ctrl-border: rgba(255, 255, 255, 0.08);
+      --app-input-bg: rgba(255, 255, 255, 0.03);
+      --app-input-border: rgba(255, 255, 255, 0.12);
+      --app-input-text: #e2e8f0;
+      --app-tab-active-bg: rgba(59, 130, 246, 0.15);
+      --app-tab-active-color: #60a5fa;
+      --app-tab-active-border: #3b82f6;
+      --app-modal-bg: linear-gradient(135deg, #161d2a 0%, #0f172a 100%);
+      --app-modal-panel-border: rgba(255, 255, 255, 0.1);
+      --app-uploader-bg: #0b0f17;
+      --app-uploader-card-bg: rgba(22, 27, 38, 0.7);
+      --app-uploader-glow-1: rgba(59, 130, 246, 0.3);
+      --app-uploader-glow-2: rgba(99, 102, 241, 0.3);
+      --app-uploader-border: rgba(255, 255, 255, 0.1);
+      --app-slider-track: rgba(255, 255, 255, 0.08);
+    }
+    
+    body.theme-light {
+      --app-bg: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+      --app-text: #0f172a;
+      --app-text-muted: #64748b;
+      --app-accent: #2563eb;
+      --app-accent-hover: #1d4ed8;
+      --app-accent-glow: rgba(37, 99, 235, 0.25);
+      --app-accent-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+      --app-panel-bg: #ffffff;
+      --app-panel-border: #cbd5e1;
+      --app-panel-shadow: 0 10px 24px rgba(0,0,0,0.05), 0 2px 6px rgba(0,0,0,0.05);
+      --app-table-header-bg: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      --app-table-border: #cbd5e1;
+      --app-table-header-border: #cbd5e1;
+      --app-row-hover: rgba(37, 99, 235, 0.06);
+      --app-row-hover-border: #2563eb;
+      --app-ctrl-bg: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      --app-ctrl-border: #cbd5e1;
+      --app-input-bg: #ffffff;
+      --app-input-border: #cbd5e1;
+      --app-input-text: #0f172a;
+      --app-tab-active-bg: rgba(37, 99, 235, 0.08);
+      --app-tab-active-color: #2563eb;
+      --app-tab-active-border: #2563eb;
+      --app-modal-bg: #ffffff;
+      --app-modal-panel-border: #cbd5e1;
+      --app-uploader-bg: #f8fafc;
+      --app-uploader-card-bg: #ffffff;
+      --app-uploader-glow-1: rgba(37, 99, 235, 0.12);
+      --app-uploader-glow-2: rgba(79, 70, 229, 0.12);
+      --app-uploader-border: #cbd5e1;
+      --app-slider-track: rgba(0, 0, 0, 0.08);
+    }
+
+    /* Theme Light Overrides for inline styles in HTML */
+    body.theme-light h1 span {
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light h2 {
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light .uploader-wrap {
+      background: var(--app-uploader-bg) !important;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.04) 0px, transparent 50%),
+        linear-gradient(rgba(0, 0, 0, 0.005) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.005) 1px, transparent 1px) !important;
+      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px !important;
+    }
+    body.theme-light .uploader {
+      background: var(--app-uploader-card-bg) !important;
+      border: 1px solid var(--app-panel-border) !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.02) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light .uploader::before {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), transparent 40%, transparent 60%, rgba(79, 70, 229, 0.2)) !important;
+    }
+    body.theme-light .uploader:hover {
+      background: #f8fafc !important;
+      border-color: rgba(37, 99, 235, 0.35) !important;
+      box-shadow: 0 15px 35px rgba(37, 99, 235, 0.15) !important;
+    }
+    body.theme-light .uploader .subtitle {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .uploader .muted {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light .uploader .filename {
+      color: var(--app-accent) !important;
+      text-shadow: none !important;
+    }
+    body.theme-light #forensic-shortcuts-bar {
+      background: var(--app-panel-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      box-shadow: var(--app-panel-shadow) !important;
+    }
+    body.theme-light #forensic-brief-container {
+      background: var(--app-row-hover) !important;
+      border-color: var(--app-panel-border) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light #forensic-brief-text {
+      color: var(--app-text) !important;
+    }
+    body.theme-light #summary-section {
+      background: var(--app-ctrl-bg) !important;
+      border-color: var(--app-panel-border) !important;
+    }
+    body.theme-light .summary-card {
+      background: var(--app-panel-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      box-shadow: var(--app-panel-shadow) !important;
+    }
+    body.theme-light .summary-card:hover {
+      border-color: var(--app-accent) !important;
+    }
+    body.theme-light .summary-card .value {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .summary-card .label {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light .summary-chart-card {
+      background: var(--app-panel-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      box-shadow: var(--app-panel-shadow) !important;
+    }
+    body.theme-light .summary-chart-card:hover {
+      border-color: var(--app-accent) !important;
+    }
+    body.theme-light .file-management-panel {
+      background: var(--app-modal-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.15) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light #file-modal, 
+    body.theme-light #help-modal, 
+    body.theme-light #ip-details-modal, 
+    body.theme-light #export-modal {
+      background: rgba(15, 23, 42, 0.4) !important;
+    }
+    body.theme-light #file-modal > div,
+    body.theme-light #help-modal > div,
+    body.theme-light #ip-details-modal > div,
+    body.theme-light #export-modal > div {
+      background: var(--app-modal-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      box-shadow: var(--app-panel-shadow) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light #export-modal label,
+    body.theme-light #export-modal h3 {
+      color: var(--app-text) !important;
+    }
+    body.theme-light #exp-remarks {
+      background: var(--app-input-bg) !important;
+      border-color: var(--app-input-border) !important;
+      color: var(--app-input-text) !important;
+    }
+    body.theme-light .file-details h4 {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .file-details p {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light .td-ip-address {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .td-port {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .td-ip-address:hover {
+      color: var(--app-accent) !important;
+      text-shadow: none !important;
+    }
+    body.theme-light select option {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    body.theme-light #common-ips-table tr[style*="background:rgba(0,0,0,0.4)"] {
+      background: rgba(0, 0, 0, 0.03) !important;
+    }
+    body.theme-light #ott-calls-table tr[style*="background:rgba(0,0,0,0.4)"] {
+      background: rgba(0, 0, 0, 0.03) !important;
+    }
+    body.theme-light #travel-anomalies-table tr[style*="background:rgba(0,0,0,0.4)"] {
+      background: rgba(0, 0, 0, 0.03) !important;
+    }
+    
+    /* Modals & Uploaders Theme Light Overrides */
+    body.theme-light #file-modal h3,
+    body.theme-light #file-modal h4,
+    body.theme-light #help-modal h3,
+    body.theme-light #help-modal h4,
+    body.theme-light #ip-details-modal h3,
+    body.theme-light #ip-details-modal h4,
+    body.theme-light #export-modal h3,
+    body.theme-light #export-modal h4 {
+      color: var(--app-accent) !important;
+    }
+    body.theme-light #file-modal button[onclick*="close"],
+    body.theme-light #help-modal button[onclick*="close"],
+    body.theme-light #ip-details-modal button[onclick*="close"],
+    body.theme-light #export-modal button[onclick*="close"] {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light #file-modal button[onclick*="close"]:hover,
+    body.theme-light #help-modal button[onclick*="close"]:hover,
+    body.theme-light #ip-details-modal button[onclick*="close"]:hover,
+    body.theme-light #export-modal button[onclick*="close"]:hover {
+      color: var(--app-accent) !important;
+    }
+    body.theme-light .file-upload-area {
+      border-color: var(--app-panel-border) !important;
+      background: var(--app-ctrl-bg) !important;
+    }
+    body.theme-light .upload-icon {
+      color: var(--app-accent) !important;
+    }
+    body.theme-light .upload-text {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .upload-subtext {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light .uploaded-file-item {
+      background: var(--app-ctrl-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      border-left-color: var(--app-accent) !important;
+    }
+    body.theme-light .file-icon {
+      color: var(--app-accent) !important;
+    }
+    body.theme-light .file-details h4 {
+      color: var(--app-text) !important;
+    }
+    body.theme-light .file-details p {
+      color: var(--app-text-muted) !important;
+    }
+    body.theme-light .file-action-btn {
+      background: var(--app-input-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light .file-action-btn:hover {
+      background: var(--app-row-hover) !important;
+      border-color: var(--app-accent) !important;
+      color: var(--app-accent) !important;
+    }
+    body.theme-light .file-action-btn.process {
+      background: rgba(37, 99, 235, 0.08) !important;
+      border-color: var(--app-accent) !important;
+      color: var(--app-accent) !important;
+    }
+    body.theme-light .file-action-btn.delete {
+      background: rgba(239, 68, 68, 0.08) !important;
+      border-color: #ef4444 !important;
+      color: #ef4444 !important;
+    }
+    body.theme-light #export-modal label {
+      color: var(--app-text) !important;
+    }
+    body.theme-light #export-modal input,
+    body.theme-light #export-modal textarea,
+    body.theme-light #export-modal select {
+      background: var(--app-input-bg) !important;
+      color: var(--app-input-text) !important;
+      border-color: var(--app-panel-border) !important;
+    }
+    body.theme-light #export-modal input:focus,
+    body.theme-light #export-modal textarea:focus,
+    body.theme-light #export-modal select:focus {
+      border-color: var(--app-accent) !important;
+    }
+    body.theme-light #export-modal label[style*="background"] {
+      background: var(--app-ctrl-bg) !important;
+      border-color: var(--app-panel-border) !important;
+      color: var(--app-text) !important;
+    }
+    body.theme-light #export-modal label[style*="background"]:hover {
+      background: var(--app-row-hover) !important;
+      border-color: var(--app-accent) !important;
+    }
+    body.theme-light #export-modal button[onclick*="Excel"] {
+      color: #16a34a !important;
+      border-color: rgba(22, 163, 74, 0.4) !important;
+      background: rgba(22, 163, 74, 0.08) !important;
+    }
+    body.theme-light #export-modal button[onclick*="Excel"]:hover {
+      background: rgba(22, 163, 74, 0.15) !important;
+    }
+
     *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:linear-gradient(135deg, #060913 0%, #0c1220 50%, #171d30 100%); color:#ffffff; padding:0;min-height:100vh;overflow-x:hidden}
+    body{font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--app-bg); color:var(--app-text); padding:0;min-height:100vh;overflow-x:hidden}
     h1, h2, h3, h4, th, .analysis-tab, .uploader .upload-btn, .insight-btn, .summary-card .label { font-family: 'Space Grotesk', sans-serif; }
     .container{max-width:100%;margin:0;padding:8px 12px;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:2}
-    h1{font-size:22px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg, #00d4ff, #0fa8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.5px;animation:slideDown 0.6s ease-out;flex-shrink:0}
+    h1{font-size:22px;font-weight:800;margin-bottom:8px;background:var(--app-accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.5px;animation:slideDown 0.6s ease-out;flex-shrink:0}
     @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
     @keyframes fadeIn{from{opacity:0}to{opacity:1}}
     table{width:100%;min-width:max-content;border-collapse:collapse;margin-top:0;animation:fadeIn 0.8s ease-out 0.2s both;}
-    th{padding:8px 10px;background:linear-gradient(135deg, rgba(15,15,40,0.95), rgba(20,25,50,0.95));color:#00d4ff;position:sticky;top:0;font-weight:700;font-size:12px;letter-spacing:0.5px;border-bottom:2px solid rgba(30,144,255,0.25);z-index:10;text-align:left;}
-    td{padding:6px 10px;border-bottom:1px solid rgba(30,144,255,0.08);text-align:left;font-size:12px;transition:all 0.3s ease;white-space:nowrap;}
+    th{padding:8px 10px;background:var(--app-table-header-bg);color:var(--app-accent);position:sticky;top:0;font-weight:700;font-size:12px;letter-spacing:0.5px;border-bottom:2px solid var(--app-table-header-border);z-index:10;text-align:left;}
+    td{padding:6px 10px;border-bottom:1px solid var(--app-table-border);text-align:left;font-size:12px;transition:all 0.3s ease;white-space:nowrap;}
     tbody tr{transition:all 0.3s ease;will-change:transform, background;transform:translate3d(0,0,0);}
-    tbody tr:hover{background:rgba(30,144,255,0.08);border-left:3px solid #00d4ff}
+    tbody tr:hover{background:var(--app-row-hover);border-left:3px solid var(--app-row-hover-border)}
     
     /* IP Type Styling */
     tr.ipv4{background:linear-gradient(90deg, rgba(30,144,255,0.08), transparent)}
@@ -37,7 +391,7 @@
     .geolocation-foreign{background:rgba(255,50,50,0.15);color:#ff6b6b;border:1px solid rgba(255,50,50,0.3)}
     .geolocation-unknown{background:rgba(150,150,150,0.15);color:#cccccc;border:1px solid rgba(150,150,150,0.3)}
     
-    .legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;padding:12px;background:rgba(30,144,255,0.05);border-radius:12px;border:1px solid rgba(30,144,255,0.1);animation:fadeIn 0.8s ease-out 0.3s both;flex-shrink:0}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;padding:12px;background:var(--app-row-hover);border-radius:12px;border:1px solid var(--app-panel-border);animation:fadeIn 0.8s ease-out 0.3s both;flex-shrink:0}
     .legend div{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:12px;font-weight:500;transition:all 0.3s ease;cursor:default}
     .legend div:hover{background:rgba(255,255,255,0.08);transform:translateY(-2px)}
     .badge{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:middle;border-radius:3px;box-shadow:0 0 8px currentColor}
@@ -47,15 +401,15 @@
     .badge.high-data{background:red;box-shadow:0 0 8px rgba(255,0,0,0.4)}
     .badge.suspicious{background:#ff4757;box-shadow:0 0 8px rgba(255,71,87,0.4)}
     
-    .meta{margin-top:0;color:#9fb6d3;font-size:12px;line-height:1.4;animation:fadeIn 0.8s ease-out 0.4s both;flex-shrink:0}
-    .note{margin-top:0;padding:12px;font-size:12px;color:#c6d7ea;background:rgba(30,144,255,0.04);border-left:4px solid #0fa8ff;border-radius:8px;line-height:1.6;animation:fadeIn 0.8s ease-out 0.5s both;flex-shrink:0}
+    .meta{margin-top:0;color:var(--app-text-muted);font-size:12px;line-height:1.4;animation:fadeIn 0.8s ease-out 0.4s both;flex-shrink:0}
+    .note{margin-top:0;padding:12px;font-size:12px;color:var(--app-text-muted);background:var(--app-row-hover);border-left:4px solid var(--app-accent);border-radius:8px;line-height:1.6;animation:fadeIn 0.8s ease-out 0.5s both;flex-shrink:0}
     td.center{text-align:center}
     
     /* IP Analysis Filters Panel */
     .ip-filters-panel {
-      background: rgba(10, 15, 26, 0.8);
+      background: var(--app-panel-bg);
       border-radius: 12px;
-      border: 1px solid rgba(30, 144, 255, 0.2);
+      border: 1px solid var(--app-panel-border);
       margin-top: 16px;
       overflow: hidden;
     }
@@ -145,12 +499,12 @@
     
     /* Playback timeline slider custom elements */
     .timeline-slider-track {
-      background: rgba(10, 15, 26, 0.88);
+      background: var(--app-panel-bg);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(0, 212, 255, 0.25);
+      border: 1px solid var(--app-panel-border);
       border-radius: 12px;
       padding: 12px 18px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      box-shadow: var(--app-panel-shadow);
     }
     
     .timeline-slider {
@@ -158,7 +512,7 @@
       width: 100%;
       height: 6px;
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--app-slider-track);
       outline: none;
       margin: 8px 0;
       transition: all 0.3s ease;
@@ -168,15 +522,15 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #00d4ff;
+      background: var(--app-accent);
       border: 2px solid #ffffff;
-      box-shadow: 0 0 8px #00d4ff;
+      box-shadow: 0 0 8px var(--app-accent-glow);
       cursor: pointer;
       transition: all 0.2s ease;
     }
     .timeline-slider::-webkit-slider-thumb:hover {
       transform: scale(1.25);
-      box-shadow: 0 0 16px #00d4ff;
+      box-shadow: 0 0 16px var(--app-accent-glow);
     }
     
     .filter-group {
@@ -187,7 +541,7 @@
     
     .filter-group label {
       font-size: 12px;
-      color: #9fb6d3;
+      color: var(--app-text-muted);
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -195,18 +549,18 @@
     }
     
     .filter-group label i {
-      color: #00d4ff;
+      color: var(--app-accent);
     }
     
     /* File Management Panel */
     .file-management-panel {
-      background: linear-gradient(135deg, rgba(30,144,255,0.08), rgba(0,200,255,0.04));
+      background: var(--app-modal-bg);
       padding: 20px;
       border-radius: 12px;
-      border: 1px solid rgba(30,144,255,0.15);
+      border: 1px solid var(--app-modal-panel-border);
       margin-bottom: 16px;
       animation: slideDown 0.6s ease-out;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: var(--app-panel-shadow);
       flex-shrink: 0;
     }
     
@@ -218,7 +572,7 @@
     }
     
     .file-management-header h3 {
-      color: #00d4ff;
+      color: var(--app-accent);
       margin: 0;
       display: flex;
       align-items: center;
@@ -226,24 +580,24 @@
     }
     
     .file-upload-area {
-      border: 2px dashed rgba(0,212,255,0.3);
+      border: 2px dashed var(--app-panel-border);
       border-radius: 10px;
       padding: 30px;
       text-align: center;
-      background: rgba(0,212,255,0.05);
+      background: var(--app-input-bg);
       cursor: pointer;
       transition: all 0.3s ease;
       margin-bottom: 20px;
     }
     
     .file-upload-area:hover {
-      background: rgba(0,212,255,0.1);
-      border-color: rgba(0,212,255,0.5);
+      background: var(--app-row-hover);
+      border-color: var(--app-accent);
     }
     
     .file-upload-area.dragover {
-      background: rgba(0,212,255,0.15);
-      border-color: #00d4ff;
+      background: var(--app-row-hover);
+      border-color: var(--app-accent);
       animation: pulse 1.5s infinite;
     }
     
@@ -529,9 +883,9 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
-      background: rgba(10,15,26,0.8);
+      background: var(--app-panel-bg);
       border-radius: 12px;
-      border: 1px solid rgba(30,144,255,0.2);
+      border: 1px solid var(--app-panel-border);
       margin-top: 16px;
       overflow: hidden;
     }
@@ -546,9 +900,9 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
-      background: rgba(10,15,26,0.8);
+      background: var(--app-panel-bg);
       border-radius: 12px;
-      border: 1px solid rgba(30,144,255,0.2);
+      border: 1px solid var(--app-panel-border);
       margin-top: 16px;
       overflow: hidden;
     }
@@ -563,9 +917,9 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
-      background: rgba(10,15,26,0.8);
+      background: var(--app-panel-bg);
       border-radius: 12px;
-      border: 1px solid rgba(30,144,255,0.2);
+      border: 1px solid var(--app-panel-border);
       margin-top: 16px;
       padding: 16px;
       overflow: hidden;
@@ -594,26 +948,26 @@
       min-height:34px;
       box-sizing:border-box;
       vertical-align:middle;
-      color:inherit;
-      background:rgba(255,255,255,0.05);
-      border:1px solid rgba(30,144,255,0.15);
+      background:var(--app-input-bg);
+      border:1px solid var(--app-input-border);
+      color:var(--app-input-text);
       padding:6px 10px;
       border-radius:8px;
       transition:all 0.3s ease;
       font-weight:500;
       cursor:pointer;
     }
-    input:hover, select:hover, button:hover, textarea:hover{background:rgba(255,255,255,0.1);border-color:rgba(30,144,255,0.25)}
-    input:focus, select:focus, button:focus, textarea:focus{outline:none;border-color:rgba(30,144,255,0.4);box-shadow:0 0 12px rgba(30,144,255,0.2)}
+    input:hover, select:hover, button:hover, textarea:hover{background:var(--app-row-hover);border-color:var(--app-accent)}
+    input:focus, select:focus, button:focus, textarea:focus{outline:none;border-color:var(--app-accent);box-shadow:0 0 12px var(--app-accent-glow)}
     
     /* Controls Panel */
     .controls{
-      background: linear-gradient(135deg, rgba(30,144,255,0.06), rgba(0,200,255,0.03));
+      background: var(--app-ctrl-bg);
       padding:12px 16px;
       border-radius:10px;
-      border:1px solid rgba(30,144,255,0.12);
+      border:1px solid var(--app-ctrl-border);
       animation:slideDown 0.6s ease-out 0.1s both;
-      box-shadow:0 8px 24px rgba(0,0,0,0.2);
+      box-shadow:var(--app-panel-shadow);
       margin-bottom:12px;
       flex-shrink:0;
       display: flex;
@@ -633,7 +987,7 @@
       position: fixed;
       top: 0;
       left: 0;
-      background: #050811;
+      background: var(--app-uploader-bg);
       background-image: 
         radial-gradient(at 0% 0%, rgba(0, 212, 255, 0.08) 0px, transparent 50%),
         radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
@@ -656,13 +1010,13 @@
       z-index: 1;
     }
     .cyber-glow-1 {
-      background: #00d4ff;
+      background: var(--app-uploader-glow-1);
       top: 15%;
       left: 20%;
       animation: floatGlow 12s ease-in-out infinite alternate;
     }
     .cyber-glow-2 {
-      background: #a855f7;
+      background: var(--app-uploader-glow-2);
       bottom: 15%;
       right: 20%;
       animation: floatGlow 18s ease-in-out infinite alternate-reverse;
@@ -679,16 +1033,13 @@
       max-width: 90%;
       padding: 55px 40px;
       border-radius: 24px;
-      background: rgba(8, 14, 27, 0.45);
+      background: var(--app-uploader-card-bg);
       backdrop-filter: blur(25px) saturate(180%);
       -webkit-backdrop-filter: blur(25px) saturate(180%);
-      border: 1px solid rgba(0, 212, 255, 0.15);
+      border: 1px solid var(--app-uploader-border);
       text-align: center;
-      color: #e2e8f0;
-      box-shadow: 
-        0 30px 80px rgba(0,0,0,0.65),
-        inset 0 1px 0 rgba(255,255,255,0.05),
-        0 0 1px rgba(0, 212, 255, 0.15);
+      color: var(--app-text);
+      box-shadow: var(--app-panel-shadow);
       transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       cursor: pointer;
       overflow: hidden;
@@ -699,7 +1050,7 @@
       top: 0; left: 0; right: 0; bottom: 0;
       border-radius: 24px;
       padding: 1.5px;
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), transparent 40%, transparent 60%, rgba(168, 85, 247, 0.3));
+      background: linear-gradient(135deg, var(--app-accent), transparent 40%, transparent 60%, var(--app-uploader-glow-2));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -707,24 +1058,23 @@
       transition: all 0.5s ease;
     }
     .uploader:hover {
-      background: rgba(8, 14, 27, 0.55);
-      border-color: rgba(0, 212, 255, 0.35);
+      background: var(--app-uploader-card-bg);
+      border-color: var(--app-accent);
       box-shadow: 
-        0 40px 90px rgba(0, 212, 255, 0.15),
-        0 0 35px rgba(0, 212, 255, 0.05),
-        inset 0 1px 0 rgba(255,255,255,0.1);
+        0 40px 90px var(--app-accent-glow),
+        0 0 35px rgba(0, 212, 255, 0.05);
       transform: translateY(-6px);
     }
     .uploader:hover::before {
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.55), transparent 30%, transparent 70%, rgba(168, 85, 247, 0.55));
+      background: linear-gradient(135deg, var(--app-accent-hover), transparent 30%, transparent 70%, var(--app-uploader-glow-2));
     }
     
     .uploader.dragover {
-      background: rgba(8, 14, 27, 0.7);
-      border-color: #00d4ff;
+      background: var(--app-uploader-card-bg);
+      border-color: var(--app-accent);
       box-shadow: 
-        0 0 40px rgba(0, 212, 255, 0.3),
-        inset 0 0 25px rgba(0, 212, 255, 0.1);
+        0 0 40px var(--app-accent-glow),
+        inset 0 0 25px var(--app-accent-glow);
       animation: pulse-glow-premium 1.5s ease-in-out infinite;
     }
     @keyframes pulse-glow-premium {
@@ -739,8 +1089,8 @@
       left: 0;
       width: 100%;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), #00d4ff, rgba(0, 212, 255, 0.5), transparent);
-      box-shadow: 0 0 12px #00d4ff, 0 0 4px #00d4ff;
+      background: linear-gradient(90deg, transparent, var(--app-accent-glow), var(--app-accent), var(--app-accent-glow), transparent);
+      box-shadow: 0 0 12px var(--app-accent), 0 0 4px var(--app-accent);
       animation: scan 4s linear infinite;
       pointer-events: none;
       z-index: 1;
@@ -1058,6 +1408,55 @@
     .custom-map-label::before {
       border-top-color: rgba(0, 212, 255, 0.5) !important;
     }
+    
+    /* Tower Dump custom styling */
+    .tower-upload-area {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tower-upload-area:hover {
+      background: rgba(0, 212, 255, 0.08) !important;
+      border-color: #00d4ff !important;
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.15);
+    }
+    body.theme-light .tower-upload-area:hover {
+      background: rgba(37, 99, 235, 0.08) !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.15);
+    }
+    body.theme-light .tower-upload-area {
+      background: rgba(0,0,0,0.02) !important;
+      border-color: rgba(0,0,0,0.15) !important;
+    }
+    body.theme-light #tower-drag-area i,
+    body.theme-light #tower-drag-area div {
+      color: #1e293b !important;
+    }
+    body.theme-light #tower-drag-area div + div {
+      color: #64748b !important;
+    }
+    body.theme-light #tower-map-hud {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(37, 99, 235, 0.25) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+    }
+    body.theme-light #tower-map-hud span {
+      color: #64748b !important;
+    }
+    body.theme-light #tower-map-hud strong,
+    body.theme-light #tower-map-hud #tower-hud-address,
+    body.theme-light #tower-map-hud #tower-hud-coords {
+      color: #0f172a !important;
+    }
+    body.theme-light #tower-map-hud div {
+      border-bottom-color: rgba(37, 99, 235, 0.2) !important;
+    }
+    body.theme-light #tower-map-hud #tower-hud-callers-list span {
+      color: #475569 !important;
+    }
+    body.theme-light #tower-map-hud #tower-hud-operator {
+      background: rgba(0,0,0,0.06);
+      color: #0f172a;
+    }
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Leaflet CSS for Map -->
@@ -1067,11 +1466,27 @@
 </head>
 <body>
   <div class="container">
-    <h1 style="margin:0 0 10px 0; flex-shrink:0; font-size:24px; font-weight:700; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <h1 style="margin:0 0 10px 0; flex-shrink:0; font-size:24px; font-weight:700; letter-spacing:0.5px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; width:100%;">
       <i class="fas fa-network-wired" style="color:#00d4ff; filter:drop-shadow(0 0 8px rgba(0, 212, 255, 0.55));"></i> 
+      <span style="background:linear-gradient(135deg, #ffffff 40%, #c6d7ea 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight: 800;">SURKSHAVED</span>
       <span style="background:linear-gradient(135deg, #ffffff 40%, #c6d7ea 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">IPDR</span>
-      <span style="background:linear-gradient(135deg, #00d4ff 40%, #0fa8ff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight:800;">Analyzer</span>
-      <span style="font-size:10px; font-weight:700; color:#50fa7b; border:1px solid rgba(80,250,123,0.3); background:rgba(80,250,123,0.08); padding:3px 8px; border-radius:12px; margin-left:auto; font-family:'Space Grotesk', sans-serif; letter-spacing:0.5px; text-transform:uppercase; display:inline-flex; align-items:center; gap:5px; box-shadow:0 0 8px rgba(80,250,123,0.15);"><i class="fas fa-code"></i> Developed by Vedant Hondre</span>
+      <span style="background:linear-gradient(135deg, #00d4ff 40%, #0fa8ff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight:800;">ANALYZER</span>
+      
+      <!-- App Theme Selector -->
+      <div class="app-theme-selector" style="display:inline-flex; background:rgba(255,255,255,0.05); padding:3px; border-radius:8px; border:1px solid var(--app-panel-border); margin-left:auto; align-items:center; gap:4px; height:32px; flex-shrink:0; vertical-align:middle;">
+        <span style="font-size:10px; font-weight:700; color:var(--app-text-muted); text-transform:uppercase; padding:0 6px; letter-spacing:0.5px; font-family:'Space Grotesk', sans-serif;">Theme:</span>
+        <button onclick="changeAppTheme('cyber')" id="app-theme-btn-cyber" style="padding:4px 8px; font-size:11px; min-height:26px; border-radius:6px; border:none; background:rgba(0, 212, 255, 0.2); color:#00d4ff; font-weight:600; display:flex; align-items:center; gap:4px; transition:all 0.3s ease; cursor:pointer; font-family:'Space Grotesk', sans-serif;">
+          <i class="fas fa-bolt"></i> Cyber
+        </button>
+        <button onclick="changeAppTheme('dark')" id="app-theme-btn-dark" style="padding:4px 8px; font-size:11px; min-height:26px; border-radius:6px; border:none; background:transparent; color:var(--app-text-muted); font-weight:600; display:flex; align-items:center; gap:4px; transition:all 0.3s ease; cursor:pointer; font-family:'Space Grotesk', sans-serif;">
+          <i class="fas fa-moon"></i> Dark
+        </button>
+        <button onclick="changeAppTheme('light')" id="app-theme-btn-light" style="padding:4px 8px; font-size:11px; min-height:26px; border-radius:6px; border:none; background:transparent; color:var(--app-text-muted); font-weight:600; display:flex; align-items:center; gap:4px; transition:all 0.3s ease; cursor:pointer; font-family:'Space Grotesk', sans-serif;">
+          <i class="fas fa-sun"></i> Light
+        </button>
+      </div>
+
+      <span style="font-size:10px; font-weight:700; color:#50fa7b; border:1px solid rgba(80,250,123,0.3); background:rgba(80,250,123,0.08); padding:3px 8px; border-radius:12px; font-family:'Space Grotesk', sans-serif; letter-spacing:0.5px; text-transform:uppercase; display:inline-flex; align-items:center; gap:5px; box-shadow:0 0 8px rgba(80,250,123,0.15); height:32px; box-sizing:border-box;"><i class="fas fa-code"></i> Developed by Vedant Hondre</span>
     </h1>
     
     <!-- Upload Card -->
@@ -1136,6 +1551,12 @@
         </div>
         <div class="analysis-tab" data-tab="target-correlation">
           <i class="fas fa-users-cog"></i> Target Correlation
+        </div>
+        <div class="analysis-tab" data-tab="behavioral-forensics">
+          <i class="fas fa-user-ninja"></i> Behavioral Forensics
+        </div>
+        <div class="analysis-tab" data-tab="tower-dump">
+          <i class="fas fa-broadcast-tower"></i> Tower Dump Analysis
         </div>
       </div>
       
@@ -1234,6 +1655,9 @@
             </button>
             <button onclick="triggerQuickInsight('threat-hotspots')" class="insight-btn" style="padding:4px 10px; font-size:11px; min-height:26px; border-radius:6px; border:1px solid rgba(80, 250, 123, 0.25); background:rgba(80, 250, 123, 0.08); color:#50fa7b; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s ease; --btn-glow: rgba(80, 250, 123, 0.25);">
               <i class="fas fa-map-marked-alt" style="color:#50fa7b"></i> Fraud Hotspot Cities
+            </button>
+            <button onclick="triggerQuickInsight('threat-apps')" class="insight-btn" style="padding:4px 10px; font-size:11px; min-height:26px; border-radius:6px; border:1px solid rgba(139, 233, 253, 0.25); background:rgba(139, 233, 253, 0.08); color:#8be9fd; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s ease; --btn-glow: rgba(139, 233, 253, 0.25);">
+              <i class="fas fa-mobile-alt" style="color:#8be9fd"></i> Tagged Apps & Services
             </button>
           </div>
         </div>
@@ -1655,6 +2079,293 @@
           </div>
         </div>
       </div>
+
+      <!-- Behavioral Forensics Panel -->
+      <div id="behavioral-forensics-panel" class="geolocation-panel" style="display:none; flex-direction:column; flex:1; min-height:0; background:rgba(10,15,26,0.8); border-radius:12px; border:1px solid rgba(30,144,255,0.2); margin-top:16px; padding:16px; overflow:hidden;">
+        <div style="padding:10px 16px; border-bottom:1px solid rgba(30,144,255,0.2); display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+          <h3 style="margin:0; color:#00d4ff; font-family:'Space Grotesk', sans-serif; display:flex; align-items:center; gap:8px; font-size:16px;">
+            <i class="fas fa-user-ninja"></i> Advanced Behavioral Forensics (OTT calls, Travel Anomalies, Sleep Patterns)
+          </h3>
+          <button onclick="runBehavioralForensics()" class="upload-button" style="padding:4px 12px; font-size:11px; min-height:26px; border-radius:6px; margin:0;">
+            <i class="fas fa-sync-alt"></i> Recalculate Profiles
+          </button>
+        </div>
+        <div style="flex:1; overflow-y:auto; padding:16px 0 0 0; display:flex; flex-direction:column; gap:20px; min-height:0;">
+          
+          <!-- Top Row Grid: Inferred Profiles & Statistics -->
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; flex-shrink:0;">
+            
+            <!-- Sleep Pattern Profiler Card -->
+            <div class="summary-chart-card" style="min-height:300px; display:flex; flex-direction:column; gap:12px;">
+              <h4 style="color:#fbbf24; margin:0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-moon"></i> Sleep Pattern & Awake Hours Profiling
+              </h4>
+              <div id="sleep-profile-summary" style="font-size:12px; color:#c6d7ea; line-height:1.5;">
+                Please upload a file to analyze sleep schedules.
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end;">
+                <!-- Hourly progress bars representation -->
+                <div id="sleep-hourly-chart" style="display:flex; align-items:flex-end; justify-content:space-between; height:120px; padding:10px 0; border-top:1px dashed rgba(255,255,255,0.08); position:relative;">
+                  <!-- Hourly bars will be drawn dynamically -->
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:9px; color:#7b8fa8; margin-top:4px;">
+                  <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Summary Overview of Behaviors -->
+            <div class="summary-chart-card" style="min-height:300px; display:flex; flex-direction:column; gap:12px;">
+              <h4 style="color:#00d4ff; margin:0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-brain"></i> Intelligence Assessment HUD
+              </h4>
+              <div id="behavioral-hud-metrics" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; flex:1;">
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:10px; border-radius:8px; display:flex; flex-direction:column; justify-content:center;">
+                  <span style="font-size:10px; color:#7b8fa8; text-transform:uppercase;">Total OTT Calls</span>
+                  <span id="behavioral-total-calls" style="font-size:24px; font-weight:800; color:#25D366; margin-top:4px;">0</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:10px; border-radius:8px; display:flex; flex-direction:column; justify-content:center;">
+                  <span style="font-size:10px; color:#7b8fa8; text-transform:uppercase;">Travel Anomalies</span>
+                  <span id="behavioral-total-anomalies" style="font-size:24px; font-weight:800; color:#ff5555; margin-top:4px;">0</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:10px; border-radius:8px; display:flex; flex-direction:column; justify-content:center;">
+                  <span style="font-size:10px; color:#7b8fa8; text-transform:uppercase;">Primary Calling App</span>
+                  <span id="behavioral-top-app" style="font-size:16px; font-weight:700; color:#00d4ff; margin-top:4px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;">N/A</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:10px; border-radius:8px; display:flex; flex-direction:column; justify-content:center;">
+                  <span style="font-size:10px; color:#7b8fa8; text-transform:uppercase;">Inferred Timezone</span>
+                  <span id="behavioral-inferred-tz" style="font-size:16px; font-weight:700; color:#a855f7; margin-top:4px;">Asia/Kolkata</span>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          
+          <!-- Middle Row: OTT Calls Table -->
+          <div class="summary-chart-card" style="min-height:280px; display:flex; flex-direction:column; gap:10px; flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h4 style="color:#25D366; margin:0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fab fa-whatsapp"></i> OTT VoIP Call Logs (Estimated Call Sessions)
+              </h4>
+              <span id="ott-call-count-badge" style="font-size:11px; background:rgba(37,211,102,0.15); border:1px solid rgba(37,211,102,0.3); color:#25D366; border-radius:12px; padding:2px 8px; font-weight:600;">0 calls found</span>
+            </div>
+            <div style="flex:1; overflow-y:auto; overflow-x:auto; min-height:0; max-height:260px;">
+              <table style="width:100%; border-collapse:collapse; min-width:600px;" id="ott-calls-table">
+                <thead>
+                  <tr style="background:rgba(0,0,0,0.4); border-bottom:1px solid rgba(37,211,102,0.25);">
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">#</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Target / Suspect</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Application</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Timestamp</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Est. Duration</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Data Vol (Upload / Download)</th>
+                    <th style="font-size:11px; padding:8px; color:#25D366; text-align:left;">Destination IP & Geolocation</th>
+                  </tr>
+                </thead>
+                <tbody id="ott-calls-body" style="font-size:11px;">
+                  <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#7b8fa8;">Please process files to view internet calls.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Impossible Travel Anomalies Table -->
+          <div class="summary-chart-card" style="min-height:280px; display:flex; flex-direction:column; gap:10px; flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h4 style="color:#ff5555; margin:0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-exclamation-triangle"></i> Impossible Travel & Proxy Hopping Alerts
+              </h4>
+              <span id="travel-anomaly-count-badge" style="font-size:11px; background:rgba(255,85,85,0.15); border:1px solid rgba(255,85,85,0.3); color:#ff5555; border-radius:12px; padding:2px 8px; font-weight:600;">0 alerts found</span>
+            </div>
+            <div style="flex:1; overflow-y:auto; overflow-x:auto; min-height:0; max-height:260px;">
+              <table style="width:100%; border-collapse:collapse; min-width:600px;" id="travel-anomalies-table">
+                <thead>
+                  <tr style="background:rgba(0,0,0,0.4); border-bottom:1px solid rgba(255,85,85,0.25);">
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">#</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">Target / Suspect</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">Time Delta</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">Location Shift</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">Est. Distance</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">Required Speed</th>
+                    <th style="font-size:11px; padding:8px; color:#ff5555; text-align:left;">ISP Details (Anonymizers)</th>
+                  </tr>
+                </thead>
+                <tbody id="travel-anomalies-body" style="font-size:11px;">
+                  <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#7b8fa8;">Please process files to view travel anomalies.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- Tower Dump & Cell GIS Mapping Center Panel -->
+      <div id="tower-dump-panel" class="geolocation-panel" style="display:none; flex-direction:column; flex:1; min-height:0; background:rgba(10,15,26,0.8); border-radius:12px; border:1px solid rgba(30,144,255,0.2); margin-top:16px; padding:16px; overflow:hidden;">
+        <div style="padding:10px 16px; border-bottom:1px solid rgba(30,144,255,0.2); display:flex; justify-content:space-between; align-items:center; flex-shrink:0; margin-bottom:12px;">
+          <h3 style="margin:0; color:#00d4ff; font-family:'Space Grotesk', sans-serif; display:flex; align-items:center; gap:8px; font-size:16px;">
+            <i class="fas fa-broadcast-tower"></i> Tower Dump GIS & Target Co-location Center
+          </h3>
+        </div>
+        <div style="flex:1; display:flex; gap:16px; min-height:0; overflow:hidden;">
+          <!-- Left: GIS Map Panel -->
+          <div style="flex:1.5; display:flex; flex-direction:column; position:relative; border-radius:12px; border:1px solid rgba(30,144,255,0.15); background:#060a13; overflow:hidden;">
+            <div id="tower-map" style="width:100%; height:100%; z-index:1;"></div>
+            
+            <!-- Map HUD Panel -->
+            <div id="tower-map-hud" style="position:absolute; bottom:16px; left:16px; width:340px; max-height:280px; background:rgba(10,15,26,0.92); backdrop-filter:blur(6px); border:1px solid rgba(30,144,255,0.3); border-radius:10px; padding:12px; z-index:1000; box-shadow:0 8px 32px rgba(0,0,0,0.5); display:flex; flex-direction:column; gap:8px; overflow-y:auto; transition:all 0.3s ease;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(0,212,255,0.2); padding-bottom:6px;">
+                <span style="font-weight:700; color:#00d4ff; font-size:11px; font-family:'Space Grotesk', sans-serif; letter-spacing:0.5px;"><i class="fas fa-satellite-dish"></i> GIS CELL DETAIL HUD</span>
+                <span id="tower-hud-operator" class="badge" style="font-size:9px; padding:2px 6px; border-radius:4px; font-weight:700; background:rgba(255,255,255,0.1); color:#ffffff;">N/A</span>
+              </div>
+              <div style="font-size:11px; display:grid; grid-template-columns: 80px 1fr; gap:4px 8px; color:var(--app-text-muted);">
+                <span>Cell ID:</span><strong id="tower-hud-cellid" style="color:#ffffff;">-</strong>
+                <span>Site Address:</span><span id="tower-hud-address" style="color:#ffffff; font-size:10px; line-height:1.2;">-</span>
+                <span>Azimuth:</span><strong id="tower-hud-azimuth" style="color:#ffffff;">-</strong>
+                <span>Coordinates:</span><span id="tower-hud-coords" style="color:#ffffff; font-family:monospace;">-</span>
+              </div>
+              <div style="border-top:1px dashed rgba(255,255,255,0.1); padding-top:6px; margin-top:4px;">
+                <div style="font-size:11px; font-weight:700; color:#00d4ff; margin-bottom:4px; display:flex; justify-content:space-between;">
+                  <span>Active Suspects in Sector</span>
+                  <span id="tower-hud-caller-count" style="color:#ffffff;">0</span>
+                </div>
+                <div id="tower-hud-callers-list" style="max-height:110px; overflow-y:auto; font-size:10px; display:flex; flex-direction:column; gap:4px;">
+                  <span style="color:#7b8fa8; font-style:italic;">Hover or click on any tower sector wedge to inspect target activity...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right: Sidebar Forensic Control Panel -->
+          <div style="flex:1; display:flex; flex-direction:column; gap:16px; overflow-y:auto; padding-right:4px;">
+            
+            <!-- Drag and Drop Uploader -->
+            <div class="summary-chart-card" style="padding:14px; flex-shrink:0;">
+              <h4 style="color:#00d4ff; margin:0 0 8px 0; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-upload"></i> Cell Site Tower Dump Records
+              </h4>
+              <div id="tower-drag-area" class="tower-upload-area" onclick="document.getElementById('tower-file-input').click()" style="border:2px dashed rgba(0, 212, 255, 0.25); border-radius:8px; padding:18px; text-align:center; cursor:pointer; background:rgba(255,255,255,0.01); transition:all 0.3s ease;">
+                <i class="fas fa-broadcast-tower" style="font-size:28px; color:#00d4ff; opacity:0.8; margin-bottom:8px;"></i>
+                <div style="font-size:12px; font-weight:600; color:#ffffff; margin-bottom:4px;">Drag & Drop CSV / Click to Browse</div>
+                <div style="font-size:10px; color:#7b8fa8;">Supports columns: Cell ID, Lat, Lng, Azimuth, Operator, MSISDN, IMSI, Timestamp</div>
+                <input type="file" id="tower-file-input" accept=".csv" style="display:none;" onchange="handleTowerDumpUpload(event)" />
+              </div>
+            </div>
+            
+            <!-- OpenCellID API Resolver Settings -->
+            <div class="summary-chart-card" style="padding:14px; flex-shrink:0;">
+              <h4 style="color:#00d4ff; margin:0 0 8px 0; font-size:12px; font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+                <span><i class="fas fa-key"></i> OpenCellID API Resolver</span>
+                <a href="https://opencellid.org/" target="_blank" style="font-size:10px; color:#ffa500; text-decoration:none;"><i class="fas fa-external-link-alt"></i> Register (Free Key)</a>
+              </h4>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <input type="text" id="opencellid-token-input" placeholder="Paste OpenCellID API Token (pk.xxxx)" style="background:rgba(255,255,255,0.05); border:1px solid rgba(0,212,255,0.15); border-radius:6px; color:#ffffff; font-size:11px; padding:6px 10px; outline:none;" onchange="saveOpenCellIDToken(this.value)" />
+                <div id="unresolved-towers-notice" style="display:none; background:rgba(255,165,0,0.1); border:1px solid rgba(255,165,0,0.3); border-radius:6px; padding:8px; flex-direction:column; gap:6px;">
+                  <span id="unresolved-towers-count-text" style="font-size:10px; color:#ffa500; font-weight:600;"><i class="fas fa-exclamation-triangle"></i> 0 towers missing coordinates.</span>
+                  <button onclick="resolveMissingTowerCoords()" class="upload-button" style="padding:4px 8px; font-size:10px; min-height:24px; border-radius:4px; margin:0; background:linear-gradient(135deg, #00d4ff, #0fa8ff); border:none; color:#031a22; font-weight:700; cursor:pointer; width:100%;">
+                    <i class="fas fa-globe-americas"></i> Resolve Tower Coordinates (OpenCellID)
+                  </button>
+                  <div id="resolution-progress-text" style="font-size:9px; color:#ffffff; display:none; text-align:center; margin-top:2px;">
+                    Resolving... Please wait.
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; flex-shrink:0;">
+              <div class="summary-card" style="padding:10px; margin:0; min-height:55px; display:flex; flex-direction:column; justify-content:center;">
+                <div class="value" id="stats-towers-count" style="font-size:18px; line-height:1.2; font-weight:700; color:#ffffff;">0</div>
+                <div class="label" style="font-size:10px; color:var(--app-text-muted);">Mapped Towers</div>
+              </div>
+              <div class="summary-card" style="padding:10px; margin:0; min-height:55px; display:flex; flex-direction:column; justify-content:center;">
+                <div class="value" id="stats-suspects-count" style="font-size:18px; line-height:1.2; font-weight:700; color:#ffffff;">0</div>
+                <div class="label" style="font-size:10px; color:var(--app-text-muted);">Unique Targets</div>
+              </div>
+              <div class="summary-card" style="padding:10px; margin:0; min-height:55px; display:flex; flex-direction:column; justify-content:center; border-color:rgba(255, 165, 0, 0.3);">
+                <div class="value" id="stats-colocation-count" style="font-size:18px; line-height:1.2; font-weight:700; color:#ffa500;">0</div>
+                <div class="label" style="font-size:10px; color:var(--app-text-muted);">Co-located Targets</div>
+              </div>
+              <div class="summary-card" style="padding:10px; margin:0; min-height:55px; display:flex; flex-direction:column; justify-content:center; border-color:rgba(0, 230, 118, 0.3);">
+                <div class="value" id="stats-max-traffic" style="font-size:13px; line-height:1.2; font-weight:700; color:#00e676; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">-</div>
+                <div class="label" style="font-size:10px; color:var(--app-text-muted);">Max Traffic Cell</div>
+              </div>
+            </div>
+
+            <!-- Operator Share -->
+            <div class="summary-chart-card" style="padding:12px; flex-shrink:0;">
+              <h4 style="color:#00d4ff; margin:0 0 10px 0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
+                <i class="fas fa-network-wired"></i> Telecom Operator Share
+              </h4>
+              <div id="tower-operator-badges" style="display:flex; flex-wrap:wrap; gap:8px;">
+                <span class="badge" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:6px; font-size:10px; display:flex; align-items:center; gap:4px; color:#ffffff;">
+                  <strong style="color:#ff9f43;">JIO:</strong> <span id="op-jio-count" style="font-weight:700;">0</span>
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:6px; font-size:10px; display:flex; align-items:center; gap:4px; color:#ffffff;">
+                  <strong style="color:#ee5253;">Airtel:</strong> <span id="op-airtel-count" style="font-weight:700;">0</span>
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:6px; font-size:10px; display:flex; align-items:center; gap:4px; color:#ffffff;">
+                  <strong style="color:#0abde3;">VI:</strong> <span id="op-vi-count" style="font-weight:700;">0</span>
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:6px; font-size:10px; display:flex; align-items:center; gap:4px; color:#ffffff;">
+                  <strong style="color:#10ac84;">BSNL:</strong> <span id="op-bsnl-count" style="font-weight:700;">0</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Co-located target list -->
+            <div class="summary-chart-card" style="padding:14px; flex:1; display:flex; flex-direction:column; min-height:220px; min-height:0; overflow:hidden;">
+              <h4 style="color:#ffa500; margin:0 0 10px 0; font-size:12px; font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+                <span style="display:flex; align-items:center; gap:8px;"><i class="fas fa-shoe-prints"></i> Target Co-location & Path Tracker</span>
+              </h4>
+              <div style="flex:1; overflow-y:auto; min-height:0;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:11px;" id="colocation-table">
+                  <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:#00d4ff;">
+                      <th style="padding:6px; font-weight:600;">MSISDN/Phone</th>
+                      <th style="padding:6px; font-weight:600; text-align:center;">Tower Count</th>
+                      <th style="padding:6px; font-weight:600; text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="colocation-tbody">
+                    <tr>
+                      <td colspan="3" style="text-align:center; padding:24px; color:#7b8fa8; font-style:italic;">No records analyzed yet. Upload a CSV to start.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Site Traffic List -->
+            <div class="summary-chart-card" style="padding:14px; flex:1; display:flex; flex-direction:column; min-height:200px; min-height:0; overflow:hidden;">
+              <h4 style="color:#00d4ff; margin:0 0 10px 0; font-size:12px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-traffic-light"></i> Tower Site Hit Counter
+              </h4>
+              <div style="flex:1; overflow-y:auto; min-height:0;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:11px;" id="site-traffic-table">
+                  <thead>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:#00d4ff;">
+                      <th style="padding:6px; font-weight:600;">Cell ID</th>
+                      <th style="padding:6px; font-weight:600;">Carrier</th>
+                      <th style="padding:6px; font-weight:600; text-align:right;">Total Records</th>
+                    </tr>
+                  </thead>
+                  <tbody id="site-traffic-tbody">
+                    <tr>
+                      <td colspan="3" style="text-align:center; padding:24px; color:#7b8fa8; font-style:italic;">No records analyzed yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
       
       <!-- Legend & Reference elements completely removed from dashboard flow to give maximum screen area -->
     </div>
@@ -1841,6 +2552,46 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <script>
+    // App theme switcher functions
+    function changeAppTheme(themeName) {
+      document.body.classList.remove('theme-cyber', 'theme-dark', 'theme-light');
+      document.body.classList.add('theme-' + themeName);
+      
+      localStorage.setItem('ipdr-theme', themeName);
+      
+      const themes = ['cyber', 'dark', 'light'];
+      themes.forEach(t => {
+        const btn = document.getElementById(`app-theme-btn-${t}`);
+        if (btn) {
+          if (t === themeName) {
+            btn.style.background = themeName === 'light' ? 'rgba(37, 99, 235, 0.15)' : 'rgba(0, 212, 255, 0.2)';
+            btn.style.color = themeName === 'light' ? '#2563eb' : '#00d4ff';
+            btn.style.border = themeName === 'light' ? '1px solid rgba(37, 99, 235, 0.3)' : '1px solid rgba(0, 212, 255, 0.4)';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.color = 'var(--app-text-muted)';
+            btn.style.border = 'none';
+          }
+        }
+      });
+      
+      // Sync Leaflet Map Theme
+      const mapTheme = themeName === 'light' ? 'light' : 'dark';
+      if (typeof changeMapTheme === 'function') {
+        changeMapTheme(mapTheme);
+      }
+    }
+
+    // Initialize theme instantly on load to avoid layout flash
+    const savedTheme = localStorage.getItem('ipdr-theme') || 'cyber';
+    document.body.classList.add('theme-' + savedTheme);
+    document.addEventListener('DOMContentLoaded', () => {
+      changeAppTheme(savedTheme);
+      const savedToken = localStorage.getItem('ipdr-opencellid-token') || '';
+      const input = document.getElementById('opencellid-token-input');
+      if (input) input.value = savedToken;
+    });
+
     // Simple CSV parser
     function parseCSV(text) {
       if (!text) return [];
@@ -1916,6 +2667,12 @@
     let geolocationCache = {};
     let map = null;
     let uploadedFiles = [];
+    
+    // Tower Dump GIS Globals
+    let towerMap = null;
+    let towerTileLayerInstance = null;
+    let towerDumpData = [];
+    let towerMarkersGroup = null;
     let fileIdCounter = Date.now();
     let correlationCache = null;
     let headerMap = {}; // Auto-mapped headers for CSV robustness
@@ -1982,6 +2739,18 @@
         } catch(e) {
           console.error("Error updating tile layer:", e);
           initializeMap();
+        }
+      }
+      if (towerMap && towerTileLayerInstance) {
+        try {
+          towerMap.removeLayer(towerTileLayerInstance);
+          const theme = MAP_THEMES[themeId];
+          towerTileLayerInstance = L.tileLayer(theme.url, {
+            attribution: theme.attribution,
+            maxZoom: 20
+          }).addTo(towerMap);
+        } catch(e) {
+          console.error("Error updating tower map tile layer:", e);
         }
       }
     }
@@ -2125,7 +2894,9 @@
       'network-analysis': document.getElementById('network-analysis-panel'),
       'traffic-patterns': document.getElementById('traffic-patterns-panel'),
       'ip-filters': document.getElementById('ip-filters-panel'),
-      'target-correlation': document.getElementById('target-correlation-panel')
+      'target-correlation': document.getElementById('target-correlation-panel'),
+      'behavioral-forensics': document.getElementById('behavioral-forensics-panel'),
+      'tower-dump': document.getElementById('tower-dump-panel')
     };
 
     // State
@@ -2134,6 +2905,23 @@
     let currentPage = 1;
     let pageSize = Number(pageSizeSel.value) || 25;
     let activeTab = 'data-table';
+
+    function shortenTargetName(name) {
+      if (!name) return '';
+      let clean = name.replace(/\.csv$/i, '');
+      
+      // Match a 10-12 digit phone number (e.g. 918882273372)
+      const phoneMatch = clean.match(/(?:_|^)(91\d{10}|\d{10})(?:_|$)/);
+      if (phoneMatch) {
+        return `📞 ${phoneMatch[1]}`;
+      }
+      
+      // Fallback: if it's too long, truncate it elegantly showing start and end
+      if (clean.length > 20) {
+        return clean.substring(0, 10) + '...' + clean.substring(clean.length - 8);
+      }
+      return clean;
+    }
 
     // Utility functions
     function isIPv4(ip) {
@@ -2509,6 +3297,10 @@
         generateTrafficPatterns();
       } else if (tabId === 'target-correlation') {
         updateCorrelationTabSuspects();
+      } else if (tabId === 'behavioral-forensics') {
+        runBehavioralForensics();
+      } else if (tabId === 'tower-dump') {
+        initTowerMap();
       }
     }
 
@@ -2648,6 +3440,9 @@
             };
             
             match = checkHotspot(src) || checkHotspot(dst);
+          }
+          else if (threatType === 'apps') {
+            match = detectAppService(row) !== null;
           }
           
           if (match) {
@@ -2995,7 +3790,11 @@
             let value = d[h] || '';
             
             // Format special columns
-            if (h === headerMap.dataUp || h === headerMap.dataDown) {
+            if (h === 'Target / Suspect') {
+              td.classList.add('td-suspect');
+              td.title = value; // full name on hover
+              value = shortenTargetName(value);
+            } else if (h === headerMap.dataUp || h === headerMap.dataDown) {
               const bytes = parseInt(value) || 0;
               value = formatBytes(bytes);
               td.classList.add('center');
@@ -3290,8 +4089,8 @@
         item.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
-              <strong style="color:#00d4ff; cursor:pointer; text-decoration:underline;" onclick="showIpDetails('${ip}')" title="Click to view telemetry details">${ip}</strong>
-              <div style="font-size:12px;color:#9fb6d3;margin-top:4px">${locationStr}</div>
+              <strong style="color:var(--app-accent); cursor:pointer; text-decoration:underline;" onclick="showIpDetails('${ip}')" title="Click to view telemetry details">${ip}</strong>
+              <div style="font-size:12px;color:var(--app-text-muted);margin-top:4px">${locationStr}</div>
             </div>
             <div style="text-align:right">
               <span class="geolocation-badge ${geo.countryCode === 'IN' ? 'geolocation-india' : 'geolocation-foreign'}">
@@ -3299,7 +4098,7 @@
               </span>
             </div>
           </div>
-          ${geo.isp ? `<div style="font-size:11px;color:#cccccc;margin-top:4px">ISP: ${geo.isp}</div>` : ''}
+          ${geo.isp ? `<div style="font-size:11px;color:var(--app-text-muted);margin-top:4px">ISP: ${geo.isp}</div>` : ''}
         `;
         
         resultsDiv.appendChild(item);
@@ -3308,27 +4107,28 @@
       // Add summary
       const summaryDiv = document.createElement('div');
       summaryDiv.style.padding = '16px';
-      summaryDiv.style.background = 'rgba(30,144,255,0.05)';
+      summaryDiv.style.background = 'var(--app-row-hover)';
+      summaryDiv.style.border = '1px solid var(--app-panel-border)';
       summaryDiv.style.borderRadius = '8px';
       summaryDiv.style.marginBottom = '16px';
       summaryDiv.innerHTML = `
-        <h4 style="margin:0 0 12px 0;color:#00d4ff">Geolocation Summary</h4>
+        <h4 style="margin:0 0 12px 0;color:var(--app-accent)">Geolocation Summary</h4>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
           <div style="text-align:center">
-            <div style="font-size:24px;font-weight:800;color:#00d4ff">${summary.india}</div>
-            <div style="font-size:12px;color:#9fb6d3">Indian IPs</div>
+            <div style="font-size:24px;font-weight:800;color:var(--app-accent)">${summary.india}</div>
+            <div style="font-size:12px;color:var(--app-text-muted)">Indian IPs</div>
           </div>
           <div style="text-align:center">
             <div style="font-size:24px;font-weight:800;color:#ff4757">${summary.foreign}</div>
-            <div style="font-size:12px;color:#9fb6d3">Foreign IPs</div>
+            <div style="font-size:12px;color:var(--app-text-muted)">Foreign IPs</div>
           </div>
           <div style="text-align:center">
             <div style="font-size:24px;font-weight:800;color:#ffa500">${summary.internal}</div>
-            <div style="font-size:12px;color:#9fb6d3">Internal IPs</div>
+            <div style="font-size:12px;color:var(--app-text-muted)">Internal IPs</div>
           </div>
           <div style="text-align:center">
-            <div style="font-size:24px;font-weight:800;color:#cccccc">${summary.error}</div>
-            <div style="font-size:12px;color:#9fb6d3">Unknown/Error</div>
+            <div style="font-size:24px;font-weight:800;color:var(--app-text-muted)">${summary.error}</div>
+            <div style="font-size:12px;color:var(--app-text-muted)">Unknown/Error</div>
           </div>
         </div>
       `;
@@ -5112,63 +5912,63 @@
         locationText = `${geo.city || 'Unknown'}, ${geo.regionName || 'Unknown'}, ${geo.country || 'Unknown'}`;
       }
       
-      const nodeColor = isInt ? '#ffa500' : (isIndia ? '#00d4ff' : (geo.countryCode === 'Unknown' ? '#9fb6d3' : '#ff4757'));
+      const nodeColor = isInt ? '#ffa500' : (isIndia ? 'var(--app-accent)' : (geo.countryCode === 'Unknown' ? 'var(--app-text-muted)' : '#ff4757'));
       const badgeClass = isInt ? 'geolocation-india' : (isIndia ? 'geolocation-india' : 'geolocation-foreign');
       const badgeText = isInt ? 'INT' : (geo.countryCode || '??');
       
       content.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.05); margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--app-row-hover); padding:12px; border-radius:8px; border:1px solid var(--app-panel-border); margin-bottom:16px;">
           <span style="font-family:monospace; font-size:18px; font-weight:700; color:${nodeColor}; word-break:break-all;">${ip}</span>
-          <button onclick="navigator.clipboard.writeText('${ip}'); showNotification('IP Copied to Clipboard!');" style="min-height:28px; padding:4px 8px; font-size:11px; background:rgba(0,212,255,0.15); color:#00d4ff; border:1px solid rgba(0,212,255,0.3); border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:4px; font-weight:600;">
+          <button onclick="navigator.clipboard.writeText('${ip}'); showNotification('IP Copied to Clipboard!');" style="min-height:28px; padding:4px 8px; font-size:11px; background:var(--app-tab-active-bg); color:var(--app-tab-active-color); border:1px solid var(--app-tab-active-border); border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:4px; font-weight:600;">
             <i class="fas fa-copy"></i> Copy
           </button>
         </div>
         
-        <h4 style="margin: 0 0 8px 0; color:#00d4ff; font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Network & Geolocation Intel</h4>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:16px; font-size:12px; color:#c6d7ea; background:rgba(30,144,255,0.03); border:1px solid rgba(30,144,255,0.08); padding:12px; border-radius:8px;">
+        <h4 style="margin: 0 0 8px 0; color:var(--app-accent); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Network & Geolocation Intel</h4>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:16px; font-size:12px; color:var(--app-text-muted); background:var(--app-row-hover); border:1px solid var(--app-panel-border); padding:12px; border-radius:8px;">
           <div><strong>IP Protocol:</strong> ${isIPv4(ip) ? 'IPv4' : (isIPv6(ip) ? 'IPv6' : 'Unknown')}</div>
           <div><strong>Locality:</strong> ${isInt ? '<span style="color:#ffa500; font-weight:700">Internal Network</span>' : 'External / Public'}</div>
-          <div style="grid-column: span 2;"><strong>Location:</strong> <span style="color:#ffffff">${locationText}</span> ${geo.countryCode !== 'Unknown' && !isInt ? `<span class="geolocation-badge ${badgeClass}" style="margin-left:6px">${badgeText}</span>` : ''}</div>
-          ${geo.isp && !isInt && geo.isp !== 'Unknown' ? `<div style="grid-column: span 2;"><strong>ISP / Organization:</strong> ${geo.isp} ${geo.org ? `(${geo.org})` : ''}</div>` : ''}
+          <div style="grid-column: span 2;"><strong>Location:</strong> <span style="color:var(--app-text)">${locationText}</span> ${geo.countryCode !== 'Unknown' && !isInt ? `<span class="geolocation-badge ${badgeClass}" style="margin-left:6px">${badgeText}</span>` : ''}</div>
+          ${geo.isp && !isInt && geo.isp !== 'Unknown' ? `<div style="grid-column: span 2;"><strong>ISP / Organization:</strong> <span style="color:var(--app-text)">${geo.isp} ${geo.org ? `(${geo.org})` : ''}</span></div>` : ''}
         </div>
         
-        <h4 style="margin: 0 0 8px 0; color:#00d4ff; font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Session & Traffic Telemetry</h4>
+        <h4 style="margin: 0 0 8px 0; color:var(--app-accent); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Session & Traffic Telemetry</h4>
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px; text-align:center;">
-          <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.05)">
-            <div style="font-size:18px; font-weight:800; color:#ffffff">${ipSessions.length}</div>
-            <div style="font-size:10px; color:#9fb6d3; font-weight:600">Total Connections</div>
+          <div style="background:var(--app-row-hover); padding:10px; border-radius:8px; border:1px solid var(--app-panel-border)">
+            <div style="font-size:18px; font-weight:800; color:var(--app-text)">${ipSessions.length}</div>
+            <div style="font-size:10px; color:var(--app-text-muted); font-weight:600">Total Connections</div>
           </div>
-          <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.05)">
-            <div style="font-size:18px; font-weight:800; color:#00d4ff">${formatBytes(totalBytes)}</div>
-            <div style="font-size:10px; color:#9fb6d3; font-weight:600">Data Transferred</div>
+          <div style="background:var(--app-row-hover); padding:10px; border-radius:8px; border:1px solid var(--app-panel-border)">
+            <div style="font-size:18px; font-weight:800; color:var(--app-accent)">${formatBytes(totalBytes)}</div>
+            <div style="font-size:10px; color:var(--app-text-muted); font-weight:600">Data Transferred</div>
           </div>
-          <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.05)">
-            <div style="font-size:11px; font-weight:700; color:#c6d7ea; margin-top:2px;">Src Role: ${sentCount}</div>
-            <div style="font-size:11px; font-weight:700; color:#c6d7ea;">Dst Role: ${recvCount}</div>
-            <div style="font-size:9px; color:#9fb6d3; font-weight:600; margin-top:2px;">Communication roles</div>
+          <div style="background:var(--app-row-hover); padding:10px; border-radius:8px; border:1px solid var(--app-panel-border)">
+            <div style="font-size:11px; font-weight:700; color:var(--app-text); margin-top:2px;">Src Role: ${sentCount}</div>
+            <div style="font-size:11px; font-weight:700; color:var(--app-text);">Dst Role: ${recvCount}</div>
+            <div style="font-size:9px; color:var(--app-text-muted); font-weight:600; margin-top:2px;">Communication roles</div>
           </div>
         </div>
         
-        <h4 style="margin: 0 0 8px 0; color:#00d4ff; font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Active Communication Ports</h4>
-        <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.05); font-size:12px; color:#c6d7ea;">
+        <h4 style="margin: 0 0 8px 0; color:var(--app-accent); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Active Communication Ports</h4>
+        <div style="background:var(--app-row-hover); padding:12px; border-radius:8px; border:1px solid var(--app-panel-border); font-size:12px; color:var(--app-text-muted);">
           ${uniquePorts.size > 0 ? `
             <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:85px; overflow-y:auto; padding-right:4px;">
               ${Array.from(uniquePorts).sort((a,b)=>a-b).slice(0, 24).map(port => {
                 const isSusp = isSuspiciousPort(port);
-                const bg = isSusp ? 'rgba(255, 71, 87, 0.15)' : 'rgba(255,255,255,0.06)';
-                const border = isSusp ? '1px solid rgba(255, 71, 87, 0.4)' : '1px solid rgba(255,255,255,0.1)';
-                const color = isSusp ? '#ff4757' : '#ffffff';
+                const bg = isSusp ? 'rgba(255, 71, 87, 0.15)' : 'var(--app-input-bg)';
+                const border = isSusp ? '1px solid rgba(255, 71, 87, 0.4)' : '1px solid var(--app-panel-border)';
+                const color = isSusp ? '#ff4757' : 'var(--app-text)';
                 const label = isSusp ? `port suspicious-port` : `port`;
                 return `<span class="${label}" style="background:${bg}; border:${border}; color:${color}; font-family:monospace; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700;" title="${isSusp ? 'Suspicious Port' : 'Standard Port'}">${port}</span>`;
               }).join('')}
-              ${uniquePorts.size > 24 ? `<span style="background:rgba(0,212,255,0.1); border:1px dashed rgba(0,212,255,0.3); color:#00d4ff; font-family:sans-serif; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700;">+ ${uniquePorts.size - 24} more ports...</span>` : ''}
+              ${uniquePorts.size > 24 ? `<span style="background:var(--app-tab-active-bg); border:1px dashed var(--app-tab-active-border); color:var(--app-accent); font-family:sans-serif; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700;">+ ${uniquePorts.size - 24} more ports...</span>` : ''}
             </div>
             ${suspiciousPortsUsed.size > 0 ? `
               <div style="margin-top:10px; color:#ff4757; font-size:11px; display:flex; align-items:center; gap:6px; font-weight:600;">
                 <i class="fas fa-exclamation-triangle"></i> Warning: Suspicious activity detected on port(s) ${Array.from(suspiciousPortsUsed).join(', ')}.
               </div>
             ` : ''}
-          ` : '<span style="color:#7b8fa8; font-style:italic;">No port data available</span>'}
+          ` : '<span style="color:var(--app-text-muted); font-style:italic;">No port data available</span>'}
         </div>
       `;
       
@@ -5205,6 +6005,7 @@
         else if (threatName === 'simbox') label = '📟 SIM Box Routing Anomaly';
         else if (threatName === 'tunnels') label = '🔑 Custom Encrypted Tunnels';
         else if (threatName === 'hotspots') label = '📍 Cyber Crime Hotspot IPs';
+        else if (threatName === 'apps') label = '📱 Tagged Apps & Services Only';
         
         showNotification(`Applied Incident Filter: ${label}`);
       }
@@ -5465,6 +6266,12 @@
           icon = 'fa-map-marked-alt';
           color = '#50fa7b'; // neon green
           detail = `Isolated <strong style="color: ${color}; font-size:13px;">${matches}</strong> sessions communicating with high-risk cyber fraud hubs (Jamtara, Mewat, Nuh, or tax havens).`;
+        }
+        else if (threatName === 'apps') {
+          label = 'Application & Services Log';
+          icon = 'fa-mobile-alt';
+          color = '#8be9fd'; // neon cyan
+          detail = `Isolated <strong style="color: ${color}; font-size:13px;">${matches}</strong> active app sessions (WhatsApp, Facebook, Telegram, Google Pay, Crypto, Netflix, etc.).`;
         }
         
         briefText.innerHTML = `<i class="fas ${icon}" style="color: ${color}; margin-right: 6px;"></i> <strong style="color: ${color};">${label}:</strong> ${detail}`;
@@ -6071,7 +6878,7 @@
           ['Suspicious Sessions', analysis.suspiciousSessions.length],
           ['Foreign IP Sessions', analysis.foreignSessions.length],
           [],
-          ['Generated by IPDR Analyzer Desktop', new Date().toLocaleString()],
+          ['Generated by SURKSHAVED IPDR Analyzer Desktop', new Date().toLocaleString()],
         ];
         const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
         wsSummary['!cols'] = [{wch:30},{wch:50}];
@@ -6341,7 +7148,7 @@
       if (!data || data.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:20px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;">
-            <div style="color:#7b8fa8; font-size:13px; line-height:1.5;">Please upload and process multiple suspect files in File Manager first, or upload them directly below:</div>
+            <div style="color:var(--app-text-muted); font-size:13px; line-height:1.5;">Please upload and process multiple suspect files in File Manager first, or upload them directly below:</div>
             <button onclick="document.getElementById('correlation-file-input').click()" class="upload-button" style="padding:10px 16px; font-size:13px; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
               <i class="fas fa-cloud-upload-alt"></i> Upload IPDRs
             </button>
@@ -6356,7 +7163,7 @@
       if (targets.length === 0 || (targets.length === 1 && targets[0] === 'Suspect Target')) {
         container.innerHTML = `
           <div style="text-align:center; padding:20px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;">
-            <div style="color:#7b8fa8; font-size:13px; line-height:1.5;">Please upload and process multiple suspect files in File Manager first, or upload them directly below:</div>
+            <div style="color:var(--app-text-muted); font-size:13px; line-height:1.5;">Please upload and process multiple suspect files in File Manager first, or upload them directly below:</div>
             <button onclick="document.getElementById('correlation-file-input').click()" class="upload-button" style="padding:10px 16px; font-size:13px; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
               <i class="fas fa-cloud-upload-alt"></i> Upload IPDRs
             </button>
@@ -6371,13 +7178,13 @@
       targets.forEach(t => {
         const ipSet = includeInternal ? (cache.targetToIpsInternal[t] || new Set()) : (cache.targetToIps[t] || new Set());
         const rowItem = document.createElement('div');
-        rowItem.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);';
+        rowItem.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:var(--app-row-hover); padding:8px 12px; border-radius:6px; border:1px solid var(--app-panel-border);';
         rowItem.innerHTML = `
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; font-weight:600; color:#e2e8f0;">
-            <input type="checkbox" class="correlate-target-select" value="${t}" checked onchange="runCorrelation()" style="accent-color:#00d4ff; width:15px; height:15px; cursor:pointer;" />
-            <i class="fas fa-user-ninja" style="color:#00d4ff;"></i> ${t}
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; font-weight:600; color:var(--app-text);">
+            <input type="checkbox" class="correlate-target-select" value="${t}" checked onchange="runCorrelation()" style="accent-color:var(--app-accent); width:15px; height:15px; cursor:pointer;" />
+            <i class="fas fa-user-ninja" style="color:var(--app-accent);"></i> ${t}
           </label>
-          <span style="font-size:10px; color:#7b8fa8; font-family:monospace;">${ipSet.size} Unique IPs</span>
+          <span style="font-size:10px; color:var(--app-text-muted); font-family:monospace;">${ipSet.size} Unique IPs</span>
         `;
         container.appendChild(rowItem);
       });
@@ -6449,25 +7256,25 @@
 
       if (tbody) {
         if (commonIPs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:#7b8fa8;">No overlapping destination IP addresses found between selected targets.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--app-text-muted);">No overlapping destination IP addresses found between selected targets.</td></tr>';
         } else {
           tbody.innerHTML = '';
           commonIPs.forEach((item, index) => {
             const tr = document.createElement('tr');
-            tr.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+            tr.style.borderBottom = '1px solid var(--app-table-border)';
             
-            const suspectsHTML = item.targets.map(t => `<span style="background:rgba(0,212,255,0.1); color:#00d4ff; border:1px solid rgba(0,212,255,0.25); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; margin-right:4px; display:inline-block; margin-top:2px;">${t}</span>`).join('');
+            const suspectsHTML = item.targets.map(t => `<span style="background:var(--app-tab-active-bg); color:var(--app-accent); border:1px solid var(--app-tab-active-border); padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; margin-right:4px; display:inline-block; margin-top:2px;">${t}</span>`).join('');
             
             tr.innerHTML = `
-              <td style="padding:10px 8px; color:#7b8fa8;">${index + 1}</td>
-              <td style="padding:10px 8px; font-weight:700; color:#ffffff;">
+              <td style="padding:10px 8px; color:var(--app-text-muted);">${index + 1}</td>
+              <td style="padding:10px 8px; font-weight:700; color:var(--app-text);">
                 <span style="cursor:pointer; text-decoration:underline;" onclick="showIpDetails('${item.ip}')" title="Click to view IP details">${item.ip}</span>
               </td>
               <td style="padding:10px 8px;">${suspectsHTML}</td>
-              <td style="padding:10px 8px; color:#c6d7ea; font-family:monospace;">${item.ports.join(', ') || '-'}</td>
+              <td style="padding:10px 8px; color:var(--app-text-muted); font-family:monospace;">${item.ports.join(', ') || '-'}</td>
               <td style="padding:10px 8px; color:#22c55e; font-weight:600;">${formatBytes(item.totalData)}</td>
               <td style="padding:10px 8px;">
-                <button onclick="switchTab('map-view'); setTimeout(() => showIpDetails('${item.ip}'), 200);" style="background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.25); color:#00d4ff; padding:3px 8px; border-radius:4px; cursor:pointer; font-size:10px; font-weight:600;">
+                <button onclick="switchTab('map-view'); setTimeout(() => showIpDetails('${item.ip}'), 200);" style="background:var(--app-tab-active-bg); border:1px solid var(--app-tab-active-border); color:var(--app-accent); padding:3px 8px; border-radius:4px; cursor:pointer; font-size:10px; font-weight:600;">
                   <i class="fas fa-map-marker-alt"></i> Locate
                 </button>
               </td>
@@ -6905,8 +7712,1086 @@
         e.target.value = ''; // Reset input
       });
     }
+
+    function runBehavioralForensics() {
+      if (!data || data.length === 0) return;
+      if (!headerMap || Object.keys(headerMap).length === 0) return;
+
+      // ─── PART 1: OTT Call Detection & Profiling ───
+      const calls = [];
+      const appCounts = {};
+      let totalCallDuration = 0;
+
+      const hasDuration = !!headerMap.duration;
+
+      data.forEach((row, index) => {
+        const app = detectAppService(row);
+        if (app && (app.isVoip || app.name.includes('Call') || app.name === 'WhatsApp' || app.name === 'Telegram')) {
+          const dstIP = (row[headerMap.destIP] || '').trim();
+          const dstPort = parseInt(row[headerMap.destPort]) || 0;
+          const srcPort = parseInt(row[headerMap.sourcePort]) || 0;
+          const timestamp = row[headerMap.timestamp] || '';
+          const up = headerMap.dataUp ? (parseInt(row[headerMap.dataUp]) || 0) : 0;
+          const down = headerMap.dataDown ? (parseInt(row[headerMap.dataDown]) || 0) : 0;
+          const target = row._sourceFile || 'Suspect Target';
+
+          let appName = app.name;
+          if (appName === 'WhatsApp' && (dstPort === 3478 || srcPort === 3478 || dstPort === 4244)) {
+            appName = 'WhatsApp Call';
+          }
+          if (appName === 'Telegram' && (dstPort === 3478 || srcPort === 3478)) {
+            appName = 'Telegram Call';
+          }
+
+          const isCall = app.isVoip || dstPort === 3478 || srcPort === 3478 || dstPort === 4244 || dstPort === 5060 || dstPort === 5061;
+          if (isCall) {
+            let durationSec = 0;
+            if (hasDuration) {
+              durationSec = parseInt(row[headerMap.duration]) || 0;
+            }
+            if (durationSec === 0) {
+              const totalBytes = up + down;
+              durationSec = Math.max(5, Math.min(3600, Math.floor(totalBytes / 20480)));
+            }
+
+            totalCallDuration += durationSec;
+            appCounts[appName] = (appCounts[appName] || 0) + 1;
+
+            const geo = geolocationCache[dstIP] || {};
+            const country = geo.country || 'Unknown';
+            const city = geo.city || '';
+            const isp = geo.isp || '';
+            const geoText = `${country}${city ? ' (' + city + ')' : ''} [${isp}]`;
+
+            calls.push({
+              target,
+              appName,
+              timestamp,
+              duration: durationSec,
+              dataText: `${formatBytes(up)} / ${formatBytes(down)}`,
+              destIpGeo: `${dstIP} - ${geoText}`
+            });
+          }
+        }
+      });
+
+      const callsBody = document.getElementById('ott-calls-body');
+      const callsCountBadge = document.getElementById('ott-call-count-badge');
+      if (callsBody) {
+        if (calls.length === 0) {
+          callsBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--app-text-muted);">No OTT call sessions detected in the logs.</td></tr>`;
+        } else {
+          calls.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+          callsBody.innerHTML = calls.map((call, idx) => {
+            const min = Math.floor(call.duration / 60);
+            const sec = call.duration % 60;
+            const durText = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+            let iconClass = 'fas fa-phone-alt';
+            let badgeColor = '#a855f7';
+            if (call.appName.includes('WhatsApp')) {
+              iconClass = 'fab fa-whatsapp';
+              badgeColor = '#25D366';
+            } else if (call.appName.includes('Telegram')) {
+              iconClass = 'fab fa-telegram-plane';
+              badgeColor = '#0088cc';
+            }
+            return `
+              <tr style="border-bottom:1px solid var(--app-table-border);">
+                <td style="padding:8px; color:var(--app-text-muted);">${idx + 1}</td>
+                <td style="padding:8px; font-weight:600; color:var(--app-text);" title="${call.target}">${shortenTargetName(call.target)}</td>
+                <td style="padding:8px;">
+                  <span style="display:inline-flex; align-items:center; gap:6px; color:${badgeColor}; font-weight:600;">
+                    <i class="${iconClass}"></i> ${call.appName}
+                  </span>
+                </td>
+                <td style="padding:8px; color:var(--app-text-muted);">${call.timestamp}</td>
+                <td style="padding:8px; font-weight:700; color:var(--app-text);">${durText}</td>
+                <td style="padding:8px; color:var(--app-text-muted);">${call.dataText}</td>
+                <td style="padding:8px; color:var(--app-accent); text-overflow:ellipsis; max-width:300px; white-space:nowrap; overflow:hidden;" title="${call.destIpGeo}">${call.destIpGeo}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+      if (callsCountBadge) {
+        callsCountBadge.textContent = `${calls.length} calls found`;
+      }
+
+      // ─── PART 2: Sleep Pattern Profiler ───
+      const hourlyCounts = Array(24).fill(0);
+      data.forEach(row => {
+        const ts = row[headerMap.timestamp] || '';
+        const matchTime = ts.match(/(\d{2}):\d{2}:\d{2}/) || ts.match(/(\d{2}):\d{2}/);
+        if (matchTime) {
+          const hour = parseInt(matchTime[1]);
+          if (hour >= 0 && hour < 24) {
+            hourlyCounts[hour]++;
+          }
+        }
+      });
+
+      let minDensity = Infinity;
+      let sleepStartHour = 0;
+      for (let h = 0; h < 24; h++) {
+        let sum = 0;
+        for (let offset = 0; offset < 6; offset++) {
+          sum += hourlyCounts[(h + offset) % 24];
+        }
+        if (sum < minDensity) {
+          minDensity = sum;
+          sleepStartHour = h;
+        }
+      }
+      const sleepEndHour = (sleepStartHour + 6) % 24;
+
+      const maxCount = Math.max(...hourlyCounts) || 1;
+      const hourlyChart = document.getElementById('sleep-hourly-chart');
+      if (hourlyChart) {
+        hourlyChart.innerHTML = hourlyCounts.map((count, hr) => {
+          const pct = (count / maxCount) * 100;
+          const isSleep = (sleepStartHour < sleepEndHour)
+            ? (hr >= sleepStartHour && hr < sleepEndHour)
+            : (hr >= sleepStartHour || hr < sleepEndHour);
+          const color = isSleep ? '#3b82f6' : '#22c55e';
+          const glow = isSleep ? 'none' : '0 0 8px rgba(34, 197, 94, 0.4)';
+          const hrText = hr.toString().padStart(2, '0');
+          return `
+            <div style="flex:1; margin:0 1px; display:flex; flex-direction:column; align-items:center; height:100%;">
+              <div style="flex:1; width:100%; display:flex; align-items:flex-end;">
+                <div style="width:100%; height:${Math.max(4, pct)}%; background:${color}; border-radius:3px 3px 0 0; box-shadow:${glow}; transition:height 0.5s ease;" title="${count} sessions at ${hrText}:00"></div>
+              </div>
+              <span style="font-size:7px; color:var(--app-text-muted); margin-top:4px;">${hr}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sleepSummary = document.getElementById('sleep-profile-summary');
+      if (sleepSummary) {
+        const formatHour = (hr) => {
+          const ampm = hr >= 12 ? 'PM' : 'AM';
+          const displayHr = hr % 12 === 0 ? 12 : hr % 12;
+          return `${displayHr}:00 ${ampm}`;
+        };
+        const activeHours = [];
+        hourlyCounts.forEach((count, hr) => {
+          if (count > maxCount * 0.5) activeHours.push(hr);
+        });
+
+        sleepSummary.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <p>💡 <strong style="color: #fbbf24;">Inferred Sleep Period:</strong> <span style="font-size:14px; font-weight:700; color:var(--app-text);">${formatHour(sleepStartHour)} to ${formatHour(sleepEndHour)}</span></p>
+            <p>📈 <strong style="color: #22c55e;">Peak Operational Hours:</strong> Suspect shows maximum activity between <span style="color:#22c55e; font-weight:600;">${activeHours.length > 0 ? formatHour(Math.min(...activeHours)) : 'N/A'}</span> and <span style="color:#22c55e; font-weight:600;">${activeHours.length > 0 ? formatHour(Math.max(...activeHours)) : 'N/A'}</span>.</p>
+            <p>🕒 <strong style="color: var(--app-accent);">Forensics Note:</strong> Sleep patterns are calculated using relative traffic density dips. Active device communication shifts during off-hours indicate high-risk night operation.</p>
+          </div>
+        `;
+      }
+
+      // ─── PART 3: Impossible Travel Alerts ───
+      const anomalies = [];
+      const suspectGroups = {};
+      data.forEach(row => {
+        const target = row._sourceFile || 'Suspect Target';
+        if (!suspectGroups[target]) suspectGroups[target] = [];
+        suspectGroups[target].push(row);
+      });
+
+      function getDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+      }
+
+      Object.entries(suspectGroups).forEach(([target, rows]) => {
+        rows.sort((a, b) => new Date(a[headerMap.timestamp]) - new Date(b[headerMap.timestamp]));
+        
+        for (let i = 0; i < rows.length - 1; i++) {
+          const row1 = rows[i];
+          const row2 = rows[i+1];
+          const ip1 = (row1[headerMap.destIP] || '').trim();
+          const ip2 = (row2[headerMap.destIP] || '').trim();
+          
+          if (!ip1 || !ip2 || ip1 === ip2) continue;
+          if (isInternalIP(ip1) || isInternalIP(ip2)) continue;
+          
+          const geo1 = geolocationCache[ip1];
+          const geo2 = geolocationCache[ip2];
+          if (!geo1 || !geo2) continue;
+          
+          const lat1 = parseFloat(geo1.lat);
+          const lon1 = parseFloat(geo1.lon);
+          const lat2 = parseFloat(geo2.lat);
+          const lon2 = parseFloat(geo2.lon);
+          
+          if (isNaN(lat1) || isNaN(lon1) || isNaN(lat2) || isNaN(lon2)) continue;
+          if (lat1 === lat2 && lon1 === lon2) continue;
+          
+          const distance = getDistance(lat1, lon1, lat2, lon2);
+          if (distance < 50) continue;
+          
+          const time1 = new Date(row1[headerMap.timestamp]);
+          const time2 = new Date(row2[headerMap.timestamp]);
+          const timeDiffSec = Math.abs(time2 - time1) / 1000;
+          if (timeDiffSec <= 0) continue;
+          
+          const speedKmh = (distance / (timeDiffSec / 3600));
+          if (speedKmh > 900) {
+            const loc1 = `${geo1.city || 'Unknown'}, ${geo1.countryCode || 'IN'}`;
+            const loc2 = `${geo2.city || 'Unknown'}, ${geo2.countryCode || 'IN'}`;
+            const timeDiffText = timeDiffSec > 60 ? `${Math.floor(timeDiffSec / 60)}m ${Math.floor(timeDiffSec % 60)}s` : `${Math.floor(timeDiffSec)}s`;
+            
+            anomalies.push({
+              target,
+              timeWindow: `${row1[headerMap.timestamp]} ➔ ${row2[headerMap.timestamp]}`,
+              locShift: `${loc1} ➔ ${loc2}`,
+              distance: `${distance.toFixed(1)} km`,
+              speed: `${speedKmh.toFixed(0)} km/h`,
+              timeDelta: timeDiffText,
+              ispDetails: `IP1: ${ip1} (${geo1.isp || 'N/A'}) <br> IP2: ${ip2} (${geo2.isp || 'N/A'})`
+            });
+          }
+        }
+      });
+
+      const travelBody = document.getElementById('travel-anomalies-body');
+      const travelCountBadge = document.getElementById('travel-anomaly-count-badge');
+      if (travelBody) {
+        if (anomalies.length === 0) {
+          travelBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--app-text-muted);">No proxy-hopping or impossible travel anomalies detected.</td></tr>`;
+        } else {
+          travelBody.innerHTML = anomalies.map((anomaly, idx) => {
+            return `
+              <tr style="border-bottom:1px solid var(--app-table-border); background:rgba(255,85,85,0.02);">
+                <td style="padding:8px; color:#ff5555;">${idx + 1}</td>
+                <td style="padding:8px; font-weight:600; color:var(--app-text);" title="${anomaly.target}">${shortenTargetName(anomaly.target)}</td>
+                <td style="padding:8px; color:var(--app-text-muted);" title="${anomaly.timeWindow}">${anomaly.timeWindow}</td>
+                <td style="padding:8px; font-weight:600; color:#ffb86c;"><i class="fas fa-plane-departure" style="color:#ffb86c; margin-right:4px;"></i> ${anomaly.locShift}</td>
+                <td style="padding:8px; color:#f1fa8c;">${anomaly.distance}</td>
+                <td style="padding:8px; font-weight:700; color:#ff5555;">${anomaly.speed} <span style="font-size:9px; color:var(--app-text-muted);">(delta: ${anomaly.timeDelta})</span></td>
+                <td style="padding:8px; font-size:10px; color:var(--app-text-muted); line-height:1.3;">${anomaly.ispDetails}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+      if (travelCountBadge) {
+        travelCountBadge.textContent = `${anomalies.length} alerts found`;
+      }
+
+      // ─── PART 4: Update HUD Metrics Cards ───
+      const hudTotalCalls = document.getElementById('behavioral-total-calls');
+      const hudTotalAnomalies = document.getElementById('behavioral-total-anomalies');
+      const hudTopApp = document.getElementById('behavioral-top-app');
+      const hudInferredTz = document.getElementById('behavioral-inferred-tz');
+
+      if (hudTotalCalls) hudTotalCalls.textContent = calls.length;
+      if (hudTotalAnomalies) hudTotalAnomalies.textContent = anomalies.length;
+
+      let topApp = 'None';
+      let maxAppCount = 0;
+      Object.entries(appCounts).forEach(([app, count]) => {
+        if (count > maxAppCount) {
+          maxAppCount = count;
+          topApp = app;
+        }
+      });
+      if (hudTopApp) {
+        hudTopApp.textContent = maxAppCount > 0 ? `${topApp} (${maxAppCount} calls)` : 'N/A';
+      }
+
+      if (hudInferredTz) {
+        hudInferredTz.textContent = (sleepStartHour >= 22 || sleepStartHour <= 3) ? 'Asia/Kolkata (Matches Indian Time)' : 'Non-Standard Timezone';
+      }
+    }
+
+    // ==========================================
+    // TOWER DUMP ANALYSIS & CELL GIS LOGIC
+    // ==========================================
+    let towerPathPolyline = null;
+    let towerPathMarkers = [];
+
+    function initTowerMap() {
+      const mapDiv = document.getElementById('tower-map');
+      if (!mapDiv) return;
+
+      // Clean up previous instance if any
+      if (towerMap) {
+        try {
+          towerMap.remove();
+        } catch (e) {
+          console.warn("Tower Leaflet cleanup warning:", e);
+        }
+        towerMap = null;
+      }
+
+      mapDiv.innerHTML = '';
+
+      // Initialize map centered on India
+      towerMap = L.map('tower-map', {
+        zoomControl: true,
+        fadeAnimation: true,
+        markerZoomAnimation: true
+      }).setView([20.5937, 78.9629], 5);
+
+      // Load active map theme
+      const activeTheme = MAP_THEMES[currentMapTheme] || MAP_THEMES.dark;
+      towerTileLayerInstance = L.tileLayer(activeTheme.url, {
+        attribution: activeTheme.attribution,
+        maxZoom: 20
+      }).addTo(towerMap);
+
+      // Set up markers layer group
+      towerMarkersGroup = L.featureGroup().addTo(towerMap);
+
+      // Add drag and drop listeners
+      const towerDragArea = document.getElementById('tower-drag-area');
+      if (towerDragArea) {
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+          towerDragArea.addEventListener(eventName, (e) => e.preventDefault(), false);
+        });
+
+        towerDragArea.addEventListener('dragover', (e) => {
+          const isLight = document.body.classList.contains('theme-light');
+          const activeColor = isLight ? '#2563eb' : '#00d4ff';
+          const activeBg = isLight ? 'rgba(37, 99, 235, 0.08)' : 'rgba(0, 212, 255, 0.08)';
+          towerDragArea.style.borderColor = activeColor;
+          towerDragArea.style.background = activeBg;
+        });
+
+        towerDragArea.addEventListener('dragleave', (e) => {
+          const isLight = document.body.classList.contains('theme-light');
+          towerDragArea.style.borderColor = isLight ? 'rgba(0,0,0,0.15)' : 'rgba(0, 212, 255, 0.25)';
+          towerDragArea.style.background = isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.01)';
+        });
+
+        towerDragArea.addEventListener('drop', (e) => {
+          const isLight = document.body.classList.contains('theme-light');
+          towerDragArea.style.borderColor = isLight ? 'rgba(0,0,0,0.15)' : 'rgba(0, 212, 255, 0.25)';
+          towerDragArea.style.background = isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.01)';
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            processTowerDumpFile(e.dataTransfer.files[0]);
+          }
+        });
+      }
+
+      // If data is already loaded, plot it immediately
+      if (towerDumpData && towerDumpData.length > 0) {
+        plotTowerDumpOnMap();
+      }
+
+      // Leaflet hidden div rendering dimensions fix
+      setTimeout(() => {
+        if (towerMap) towerMap.invalidateSize();
+      }, 150);
+    }
+
+    function handleTowerDumpUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        processTowerDumpFile(file);
+      }
+    }
+
+    function processTowerDumpFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        try {
+          const parsed = parseTowerDumpCSV(text);
+          if (parsed.length === 0) {
+            alert("No valid tower records found. Please ensure the CSV contains valid Lat/Lng and Cell ID values.");
+            return;
+          }
+          towerDumpData = parsed;
+          renderTowerDumpDashboard();
+          
+          const input = document.getElementById('tower-file-input');
+          if (input) input.value = '';
+        } catch (err) {
+          console.error("Error processing tower CSV:", err);
+          alert("Error parsing CSV: " + err.message);
+        }
+      };
+    }
+
+    function getSectorPoints(lat, lng, radiusMeters, azimuth, beamWidth = 60) {
+      const points = [[lat, lng]]; // Center point
+      const latConv = 111320;
+      const lngConv = 111320 * Math.cos(lat * Math.PI / 180);
+      
+      const startAngle = azimuth - beamWidth / 2;
+      const endAngle = azimuth + beamWidth / 2;
+      
+      for (let angle = startAngle; angle <= endAngle; angle += 5) {
+        // Map geographic azimuth to standard trigonometry angles:
+        // Geographic: clockwise from North (0° = North, 90° = East)
+        // Math: counter-clockwise from East (0° = East, 90° = North)
+        // Conversion: mathAngle = 90 - geoAngle
+        const mathAngle = 90 - angle;
+        const angleRad = mathAngle * Math.PI / 180;
+        
+        const pointLat = lat + (radiusMeters * Math.sin(angleRad)) / latConv;
+        const pointLng = lng + (radiusMeters * Math.cos(angleRad)) / lngConv;
+        
+        points.push([pointLat, pointLng]);
+      }
+      points.push([lat, lng]); // Close back to center
+      return points;
+    }
+
+    function parseTowerDumpCSV(text) {
+      const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+      if (lines.length < 2) return [];
+      
+      const headerLine = lines[0];
+      const separator = (headerLine.split(';').length > headerLine.split(',').length) ? ';' : ',';
+      
+      function splitLine(line, sep) {
+        const result = [];
+        let insideQuote = false;
+        let entry = '';
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            insideQuote = !insideQuote;
+          } else if (char === sep && !insideQuote) {
+            result.push(entry.trim());
+            entry = '';
+          } else {
+            entry += char;
+          }
+        }
+        result.push(entry.trim());
+        return result;
+      }
+      
+      const headers = splitLine(headerLine, separator).map(h => h.toLowerCase().replace(/["'_]/g, '').trim());
+      
+      let cellIdIdx = headers.findIndex(h => h.includes('cellid') || h.includes('cell id') || h.includes('cell_id') || h.includes('site id') || h.includes('cgi'));
+      let latIdx = headers.findIndex(h => h.includes('lat') || h.includes('latitude') || h.includes('y_coord'));
+      let lngIdx = headers.findIndex(h => h.includes('lng') || h.includes('longitude') || h.includes('lon') || h.includes('x_coord'));
+      let azimuthIdx = headers.findIndex(h => h.includes('azimuth') || h.includes('dir') || h.includes('angle') || h.includes('sector'));
+      let msisdnIdx = headers.findIndex(h => h.includes('msisdn') || h.includes('phone') || h.includes('mobile') || h.includes('number') || h.includes('calling') || h.includes('suspect'));
+      let imsiIdx = headers.findIndex(h => h.includes('imsi') || h.includes('imei') || h.includes('targetid'));
+      let timestampIdx = headers.findIndex(h => h.includes('time') || h.includes('date') || h.includes('stamp'));
+      let operatorIdx = headers.findIndex(h => h.includes('operator') || h.includes('carrier') || h.includes('telecom') || h.includes('provider') || h.includes('tsp'));
+      let addressIdx = headers.findIndex(h => h.includes('address') || h.includes('location') || h.includes('site name') || h.includes('sitename'));
+      
+      // OpenCellID parameters search
+      let mccIdx = headers.findIndex(h => h === 'mcc' || h.includes('country code'));
+      let mncIdx = headers.findIndex(h => h === 'mnc' || h.includes('network code'));
+      let lacIdx = headers.findIndex(h => h === 'lac' || h === 'tac' || h.includes('location area') || h.includes('tracking area') || h.includes('area code'));
+      let cidIdx = headers.findIndex(h => h === 'cid' || h === 'cellid' || h === 'cell_id' || h === 'cell id' || h.includes('sector id'));
+      
+      if (cellIdIdx === -1) cellIdIdx = 0;
+      
+      const parsedRows = [];
+      
+      for (let i = 1; i < lines.length; i++) {
+        const parts = splitLine(lines[i], separator);
+        if (parts.length < headers.length) continue;
+        
+        const rawCellId = parts[cellIdIdx] || '';
+        if (!rawCellId.trim()) continue; // Require cell ID
+        
+        const rawLat = parseFloat(parts[latIdx]);
+        const rawLng = parseFloat(parts[lngIdx]);
+        
+        let lat = isNaN(rawLat) ? null : rawLat;
+        let lng = isNaN(rawLng) ? null : rawLng;
+        
+        let azimuth = null;
+        if (azimuthIdx !== -1) {
+          const rawAz = parts[azimuthIdx];
+          if (rawAz !== undefined && rawAz !== null && rawAz.trim() !== '' && rawAz.toUpperCase() !== 'N/A') {
+            const parsedAz = parseFloat(rawAz);
+            if (!isNaN(parsedAz)) {
+              azimuth = parsedAz;
+            }
+          }
+        }
+        
+        const msisdn = msisdnIdx !== -1 ? parts[msisdnIdx] : 'Unknown';
+        const imsi = imsiIdx !== -1 ? parts[imsiIdx] : 'Unknown';
+        const timestamp = timestampIdx !== -1 ? parts[timestampIdx] : new Date().toLocaleString();
+        let operator = operatorIdx !== -1 ? parts[operatorIdx] : '';
+        const address = addressIdx !== -1 ? parts[addressIdx] : `Cell Tower Site - ${rawCellId}`;
+        
+        if (!operator) {
+          const lowerAddr = address.toLowerCase();
+          if (lowerAddr.includes('jio') || lowerAddr.includes('reliance')) operator = 'JIO';
+          else if (lowerAddr.includes('airtel') || lowerAddr.includes('bharti')) operator = 'Airtel';
+          else if (lowerAddr.includes('vi') || lowerAddr.includes('vodafone') || lowerAddr.includes('idea')) operator = 'VI';
+          else if (lowerAddr.includes('bsnl')) operator = 'BSNL';
+          else {
+            const ops = ['JIO', 'Airtel', 'VI', 'BSNL'];
+            operator = ops[Math.abs(rawCellId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % 4];
+          }
+        }
+        
+        const opUpper = operator.toUpperCase();
+        if (opUpper.includes('JIO')) operator = 'JIO';
+        else if (opUpper.includes('AIRTEL')) operator = 'Airtel';
+        else if (opUpper.includes('VI') || opUpper.includes('VODA') || opUpper.includes('IDEA')) operator = 'VI';
+        else if (opUpper.includes('BSNL')) operator = 'BSNL';
+        else operator = 'Unknown';
+        
+        // OpenCellID query parameters parsing
+        let mcc = 404; // default India
+        let mnc = 45;  // default Jio
+        let lac = 0;
+        let cid = 0;
+        
+        const cellStr = String(rawCellId).trim();
+        if (cellStr.includes('-')) {
+          const bits = cellStr.split('-');
+          if (bits.length === 4) {
+            mcc = parseInt(bits[0]) || 404;
+            mnc = parseInt(bits[1]) || 45;
+            lac = parseInt(bits[2]) || 0;
+            cid = parseInt(bits[3]) || 0;
+          } else if (bits.length === 2) {
+            lac = parseInt(bits[0]) || 0;
+            cid = parseInt(bits[1]) || 0;
+          } else {
+            cid = parseInt(cellStr.replace(/\D/g, '')) || 0;
+          }
+        } else {
+          cid = parseInt(cellStr.replace(/\D/g, '')) || 0;
+        }
+        
+        if (mccIdx !== -1) mcc = parseInt(parts[mccIdx]) || mcc;
+        if (mncIdx !== -1) mnc = parseInt(parts[mncIdx]) || mnc;
+        if (lacIdx !== -1) lac = parseInt(parts[lacIdx]) || lac;
+        if (cidIdx !== -1) cid = parseInt(parts[cidIdx]) || cid;
+        
+        parsedRows.push({
+          cellId: rawCellId,
+          lat: lat,
+          lng: lng,
+          azimuth: azimuth,
+          msisdn: msisdn,
+          imsi: imsi,
+          timestamp: timestamp,
+          operator: operator,
+          address: address,
+          mcc: mcc,
+          mnc: mnc,
+          lac: lac,
+          cid: cid
+        });
+      }
+      
+      return parsedRows;
+    }
+
+    function renderTowerDumpDashboard() {
+      if (!towerDumpData || towerDumpData.length === 0) return;
+
+      const sectorsMap = {};
+      const targetsSet = new Set();
+      const targetTowers = {};
+      const operatorCounts = { JIO: 0, Airtel: 0, VI: 0, BSNL: 0, Unknown: 0 };
+      
+      towerDumpData.forEach(r => {
+        if (!sectorsMap[r.cellId]) {
+          sectorsMap[r.cellId] = {
+            cellId: r.cellId,
+            lat: r.lat,
+            lng: r.lng,
+            azimuth: r.azimuth,
+            operator: r.operator,
+            address: r.address,
+            count: 0,
+            suspects: new Set()
+          };
+        }
+        sectorsMap[r.cellId].count++;
+        sectorsMap[r.cellId].suspects.add(r.msisdn);
+        
+        if (r.msisdn && r.msisdn !== 'Unknown' && r.msisdn.trim() !== '') {
+          targetsSet.add(r.msisdn);
+          if (!targetTowers[r.msisdn]) {
+            targetTowers[r.msisdn] = new Set();
+          }
+          targetTowers[r.msisdn].add(r.cellId);
+        }
+        
+        if (operatorCounts[r.operator] !== undefined) {
+          operatorCounts[r.operator]++;
+        } else {
+          operatorCounts.Unknown++;
+        }
+      });
+
+      const towersCount = Object.keys(sectorsMap).length;
+      document.getElementById('stats-towers-count').textContent = towersCount;
+      document.getElementById('stats-suspects-count').textContent = targetsSet.size;
+
+      const colocatedList = [];
+      Object.entries(targetTowers).forEach(([msisdn, towers]) => {
+        if (towers.size >= 2) {
+          colocatedList.push({
+            msisdn: msisdn,
+            count: towers.size
+          });
+        }
+      });
+      colocatedList.sort((a, b) => b.count - a.count);
+      document.getElementById('stats-colocation-count').textContent = colocatedList.length;
+
+      let busiestCell = '-';
+      let busiestCount = 0;
+      Object.values(sectorsMap).forEach(s => {
+        if (s.count > busiestCount) {
+          busiestCount = s.count;
+          busiestCell = `${s.cellId} (${s.count} hits)`;
+        }
+      });
+      document.getElementById('stats-max-traffic').textContent = busiestCell;
+      document.getElementById('stats-max-traffic').title = busiestCell;
+
+      document.getElementById('op-jio-count').textContent = operatorCounts.JIO;
+      document.getElementById('op-airtel-count').textContent = operatorCounts.Airtel;
+      document.getElementById('op-vi-count').textContent = operatorCounts.VI;
+      document.getElementById('op-bsnl-count').textContent = operatorCounts.BSNL;
+
+      // Update unresolved towers notice
+      const unresolvedCount = Object.values(sectorsMap).filter(s => s.lat === null || s.lng === null).length;
+      const noticeDiv = document.getElementById('unresolved-towers-notice');
+      if (noticeDiv) {
+        if (unresolvedCount > 0) {
+          noticeDiv.style.display = 'flex';
+          document.getElementById('unresolved-towers-count-text').innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${unresolvedCount} towers missing coordinates.`;
+        } else {
+          noticeDiv.style.display = 'none';
+        }
+      }
+
+      const colocTbody = document.getElementById('colocation-tbody');
+      if (colocTbody) {
+        colocTbody.innerHTML = '';
+        if (colocatedList.length === 0) {
+          colocTbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px; color:#7b8fa8; font-style:italic;">No target co-locations detected.</td></tr>`;
+        } else {
+          colocatedList.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            
+            const isLight = document.body.classList.contains('theme-light');
+            const badgeBg = isLight ? 'rgba(37,99,235,0.1)' : 'rgba(0,212,255,0.1)';
+            const badgeColor = isLight ? '#2563eb' : '#00d4ff';
+            const msisdnColor = isLight ? '#1e293b' : '#ffffff';
+            
+            tr.innerHTML = `
+              <td style="padding:8px 6px; font-weight:600; color:${msisdnColor};">${item.msisdn}</td>
+              <td style="padding:8px 6px; text-align:center;">
+                <span style="background:${badgeBg}; color:${badgeColor}; padding:2px 8px; border-radius:10px; font-weight:700; font-size:10px;">
+                  ${item.count} Sites
+                </span>
+              </td>
+              <td style="padding:8px 6px; text-align:right;">
+                <button onclick="drawSuspectPathOnMap('${item.msisdn}')" class="upload-button" style="padding:2px 8px; font-size:10px; min-height:22px; border-radius:4px; margin:0; background:linear-gradient(135deg, #ff9f43, #ff5252); border:none; color:#ffffff; font-weight:700; cursor:pointer;">
+                  <i class="fas fa-route"></i> Trace Path
+                </button>
+              </td>
+            `;
+            colocTbody.appendChild(tr);
+          });
+        }
+      }
+
+      const trafficTbody = document.getElementById('site-traffic-tbody');
+      if (trafficTbody) {
+        trafficTbody.innerHTML = '';
+        const sortedSectors = Object.values(sectorsMap).sort((a, b) => b.count - a.count);
+        
+        if (sortedSectors.length === 0) {
+          trafficTbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px; color:#7b8fa8; font-style:italic;">No records mapped.</td></tr>`;
+        } else {
+          const isLight = document.body.classList.contains('theme-light');
+          const cellColor = isLight ? '#1e293b' : '#ffffff';
+          sortedSectors.slice(0, 15).forEach(s => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            
+            let opColor = '#00d4ff';
+            if (s.operator === 'JIO') opColor = '#ffa500';
+            else if (s.operator === 'Airtel') opColor = '#ff4757';
+            else if (s.operator === 'VI') opColor = '#a855f7';
+            else if (s.operator === 'BSNL') opColor = '#2ed573';
+            
+            tr.innerHTML = `
+              <td style="padding:8px 6px; font-weight:600; color:${cellColor};" title="${s.address}">${s.cellId}</td>
+              <td style="padding:8px 6px;">
+                <span style="color:${opColor}; font-weight:700; font-size:10px;">${s.operator}</span>
+              </td>
+              <td style="padding:8px 6px; text-align:right; font-weight:700; color:${cellColor};">
+                ${s.count}
+              </td>
+            `;
+            trafficTbody.appendChild(tr);
+          });
+        }
+      }
+
+      plotTowerDumpOnMap();
+    }
+
+    function plotTowerDumpOnMap() {
+      if (!towerMap || !towerMarkersGroup) return;
+
+      towerMarkersGroup.clearLayers();
+      if (towerPathPolyline) {
+        towerMap.removeLayer(towerPathPolyline);
+        towerPathPolyline = null;
+      }
+      if (towerPathMarkers && towerPathMarkers.length > 0) {
+        towerPathMarkers.forEach(m => towerMap.removeLayer(m));
+        towerPathMarkers = [];
+      }
+
+      const sites = {};
+      towerDumpData.forEach(r => {
+        if (r.lat === null || r.lng === null || isNaN(r.lat) || isNaN(r.lng)) return;
+        const coordKey = `${r.lat.toFixed(6)},${r.lng.toFixed(6)}`;
+        if (!sites[coordKey]) {
+          sites[coordKey] = {
+            lat: r.lat,
+            lng: r.lng,
+            address: r.address,
+            sectors: {}
+          };
+        }
+        if (!sites[coordKey].sectors[r.cellId]) {
+          sites[coordKey].sectors[r.cellId] = {
+            cellId: r.cellId,
+            azimuth: r.azimuth,
+            operator: r.operator,
+            address: r.address,
+            records: []
+          };
+        }
+        sites[coordKey].sectors[r.cellId].records.push(r);
+      });
+
+      const isLight = document.body.classList.contains('theme-light');
+      const bounds = [];
+
+      Object.values(sites).forEach(site => {
+        bounds.push([site.lat, site.lng]);
+        
+        const markerColor = isLight ? '#2563eb' : '#00d4ff';
+        const markerBg = isLight ? 'rgba(37,99,235,0.15)' : 'rgba(0,212,255,0.15)';
+        
+        const towerIcon = L.divIcon({
+          className: 'tower-map-marker',
+          html: `<div style="display:flex; justify-content:center; align-items:center; width:28px; height:28px; background:${markerBg}; border:2px solid ${markerColor}; border-radius:50%; box-shadow:0 0 8px ${markerColor}; position:relative;">
+                   <i class="fas fa-broadcast-tower" style="color:${markerColor}; font-size:11px;"></i>
+                 </div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        let sectorsListHtml = '';
+        Object.values(site.sectors).forEach(sec => {
+          let opColor = isLight ? '#1e293b' : '#00d4ff';
+          if (sec.operator === 'JIO') opColor = '#ff9f43';
+          else if (sec.operator === 'Airtel') opColor = '#ee5253';
+          else if (sec.operator === 'VI') opColor = '#0abde3';
+          else if (sec.operator === 'BSNL') opColor = '#10ac84';
+          
+          sectorsListHtml += `
+            <div style="padding:4px 0; border-bottom:1px dashed rgba(0,0,0,0.1); display:flex; justify-content:space-between; font-size:10px;">
+              <span>Cell ID: <strong>${sec.cellId}</strong></span>
+              <span style="color:${opColor}; font-weight:700;">${sec.operator} (${sec.azimuth !== null ? sec.azimuth + '°' : 'Omni'})</span>
+            </div>
+          `;
+        });
+
+        const textColor = isLight ? '#1e293b' : '#ffffff';
+        const siteMarker = L.marker([site.lat, site.lng], { icon: towerIcon })
+          .bindPopup(`
+            <div style="font-family:'Space Grotesk', sans-serif; font-size:11px; color:${textColor}; width:220px;">
+              <strong style="color:${markerColor};"><i class="fas fa-map-marker-alt"></i> Cell Site Tower</strong><br/>
+              <span style="font-size:10px; color:${isLight ? '#64748b' : '#9fb6d3'};">${site.address}</span>
+              <div style="margin-top:8px; border-top:1px solid ${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.1)'}; padding-top:6px;">
+                <h5 style="margin:0 0 4px 0; font-size:10px; font-weight:700; color:${textColor};">Hosted Cell Sectors:</h5>
+                ${sectorsListHtml}
+              </div>
+            </div>
+          `, { className: 'custom-map-popup' });
+          
+        towerMarkersGroup.addLayer(siteMarker);
+
+        Object.values(site.sectors).forEach(sec => {
+          let sectorColor = isLight ? '#2563eb' : '#00d4ff';
+          if (sec.operator === 'JIO') sectorColor = '#ff9f43';
+          else if (sec.operator === 'Airtel') sectorColor = '#ee5253';
+          else if (sec.operator === 'VI') sectorColor = '#8b5cf6';
+          else if (sec.operator === 'BSNL') sectorColor = '#10ac84';
+
+          let sectorShape;
+          const radiusMeters = 240;
+
+          if (sec.azimuth === null || isNaN(sec.azimuth)) {
+            sectorShape = L.circle([site.lat, site.lng], {
+              radius: radiusMeters,
+              color: sectorColor,
+              weight: 1,
+              fillColor: sectorColor,
+              fillOpacity: 0.15
+            });
+          } else {
+            const wedgePoints = getSectorPoints(site.lat, site.lng, radiusMeters, sec.azimuth, 60);
+            sectorShape = L.polygon(wedgePoints, {
+              color: sectorColor,
+              weight: 1,
+              fillColor: sectorColor,
+              fillOpacity: 0.15
+            });
+          }
+
+          sectorShape.on('mouseover', function(e) {
+            sectorShape.setStyle({
+              fillColor: '#ffa500',
+              color: '#ffa500',
+              fillOpacity: 0.4,
+              weight: 2
+            });
+
+            document.getElementById('tower-hud-cellid').textContent = sec.cellId;
+            document.getElementById('tower-hud-address').textContent = sec.address;
+            document.getElementById('tower-hud-azimuth').textContent = sec.azimuth !== null ? `${sec.azimuth}° Wedge` : 'Omnidirectional (360°)';
+            document.getElementById('tower-hud-coords').textContent = `${site.lat.toFixed(6)}, ${site.lng.toFixed(6)}`;
+            
+            const operatorBadge = document.getElementById('tower-hud-operator');
+            operatorBadge.textContent = sec.operator;
+            operatorBadge.style.background = sectorColor;
+            operatorBadge.style.color = '#ffffff';
+
+            const callersList = document.getElementById('tower-hud-callers-list');
+            callersList.innerHTML = '';
+            
+            const uniqueCallers = [...new Set(sec.records.map(r => r.msisdn))];
+            document.getElementById('tower-hud-caller-count').textContent = uniqueCallers.length;
+
+            if (uniqueCallers.length === 0) {
+              callersList.innerHTML = `<span style="color:#7b8fa8; font-style:italic;">No callers active in this sector.</span>`;
+            } else {
+              uniqueCallers.forEach(c => {
+                const callRecs = sec.records.filter(r => r.msisdn === c);
+                const times = callRecs.map(r => r.timestamp.split(' ').pop()).join(', ');
+                const span = document.createElement('span');
+                span.style.padding = '4px 6px';
+                span.style.background = isLight ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.03)';
+                span.style.border = isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.05)';
+                span.style.borderRadius = '4px';
+                span.style.color = isLight ? '#0f172a' : '#ffffff';
+                span.innerHTML = `<i class="fas fa-phone-alt" style="color:#ffa500; margin-right:4px;"></i> <strong style="color: ${isLight ? '#0f172a' : '#ffffff'};">${c}</strong> <span style="font-size:9px; color:#7b8fa8; float:right;">Hits: ${callRecs.length} (${times})</span>`;
+                callersList.appendChild(span);
+              });
+            }
+          });
+
+          sectorShape.on('mouseout', function(e) {
+            sectorShape.setStyle({
+              color: sectorColor,
+              weight: 1,
+              fillColor: sectorColor,
+              fillOpacity: 0.15
+            });
+          });
+
+          towerMarkersGroup.addLayer(sectorShape);
+        });
+      });
+
+      if (bounds.length > 0) {
+        towerMap.fitBounds(bounds, { padding: [40, 40] });
+      }
+    }
+
+    function drawSuspectPathOnMap(msisdn) {
+      if (!towerMap || !towerDumpData || towerDumpData.length === 0) return;
+
+      const suspectRecords = towerDumpData
+        .filter(r => r.msisdn === msisdn)
+        .sort((a, b) => {
+          const dateA = new Date(a.timestamp);
+          const dateB = new Date(b.timestamp);
+          if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+            return a.timestamp.localeCompare(b.timestamp);
+          }
+          return dateA - dateB;
+        });
+
+      if (suspectRecords.length === 0) {
+        alert("No route records found for suspect: " + msisdn);
+        return;
+      }
+
+      if (towerPathPolyline) {
+        towerMap.removeLayer(towerPathPolyline);
+        towerPathPolyline = null;
+      }
+      if (towerPathMarkers && towerPathMarkers.length > 0) {
+        towerPathMarkers.forEach(m => towerMap.removeLayer(m));
+        towerPathMarkers = [];
+      }
+
+      const pathCoords = suspectRecords.map(r => [r.lat, r.lng]);
+
+      towerPathPolyline = L.polyline(pathCoords, {
+        color: '#ffa500',
+        weight: 3,
+        opacity: 0.85,
+        dashArray: '6, 10',
+        lineJoin: 'round'
+      }).addTo(towerMap);
+
+      const isLight = document.body.classList.contains('theme-light');
+      const textColor = isLight ? '#1e293b' : '#ffffff';
+      suspectRecords.forEach((r, idx) => {
+        const stepIcon = L.divIcon({
+          className: 'step-path-marker',
+          html: `<div style="display:flex; justify-content:center; align-items:center; width:22px; height:22px; background:#ffa500; border:2px solid ${isLight ? '#000000' : '#ffffff'}; border-radius:50%; box-shadow:0 0 8px rgba(255,165,0,0.8); color:#000000; font-size:10px; font-weight:900;">
+                   ${idx + 1}
+                 </div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+
+        const stepMarker = L.marker([r.lat, r.lng], { icon: stepIcon })
+          .bindPopup(`
+            <div style="font-family:'Space Grotesk', sans-serif; font-size:11px; color:${textColor}; width:180px;">
+              <strong style="color:#ffa500;">Step ${idx + 1}: ${r.cellId}</strong><br/>
+              <strong>Suspect:</strong> ${r.msisdn}<br/>
+              <strong>Timestamp:</strong> ${r.timestamp}<br/>
+              <strong>Site Name:</strong> ${r.address}<br/>
+              <strong>Operator:</strong> <span style="font-weight:700;">${r.operator}</span>
+            </div>
+          `, { className: 'custom-map-popup' })
+          .addTo(towerMap);
+
+        towerPathMarkers.push(stepMarker);
+      });
+
+      if (pathCoords.length > 0) {
+        towerMap.fitBounds(towerPathPolyline.getBounds(), { padding: [60, 60] });
+      }
+    }
+
+    function saveOpenCellIDToken(val) {
+      localStorage.setItem('ipdr-opencellid-token', val.trim());
+    }
+
+    async function resolveMissingTowerCoords() {
+      const token = localStorage.getItem('ipdr-opencellid-token') || '';
+      if (!token) {
+        alert("Please enter your OpenCellID API token in the settings field first.");
+        return;
+      }
+      
+      const unresolvedRows = towerDumpData.filter(r => r.lat === null || r.lng === null);
+      if (unresolvedRows.length === 0) {
+        alert("All tower coordinates are already resolved.");
+        return;
+      }
+      
+      // Group by cellId to avoid calling API multiple times for the same cell
+      const uniqueUnresolved = {};
+      unresolvedRows.forEach(r => {
+        if (!uniqueUnresolved[r.cellId]) {
+          uniqueUnresolved[r.cellId] = {
+            cellId: r.cellId,
+            mcc: r.mcc,
+            mnc: r.mnc,
+            lac: r.lac,
+            cid: r.cid
+          };
+        }
+      });
+      
+      const cellsToResolve = Object.values(uniqueUnresolved);
+      const progressText = document.getElementById('resolution-progress-text');
+      if (progressText) {
+        progressText.style.display = 'block';
+      }
+      
+      let resolvedCount = 0;
+      let failedCount = 0;
+      
+      for (let i = 0; i < cellsToResolve.length; i++) {
+        const cell = cellsToResolve[i];
+        if (progressText) {
+          progressText.textContent = `Querying OpenCellID API for Cell ID: ${cell.cellId} (${i + 1}/${cellsToResolve.length})...`;
+        }
+        
+        try {
+          // Add rate-limiting delay of 1.1 seconds between calls (OpenCellID free tier constraint: max 1 request/sec)
+          if (i > 0) {
+            await new Promise(resolve => setTimeout(resolve, 1100));
+          }
+          
+          const coords = await fetchOpenCellIDCoords(cell.mcc, cell.mnc, cell.lac, cell.cid, token);
+          if (coords && coords.lat && coords.lng) {
+            // Update all records with this cell ID
+            towerDumpData.forEach(r => {
+              if (r.cellId === cell.cellId) {
+                r.lat = coords.lat;
+                r.lng = coords.lng;
+              }
+            });
+            resolvedCount++;
+          } else {
+            failedCount++;
+          }
+        } catch (error) {
+          console.error(`Failed to geolocate cell ${cell.cellId}:`, error);
+          failedCount++;
+        }
+      }
+      
+      if (progressText) {
+        progressText.style.display = 'none';
+      }
+      
+      alert(`Resolution complete!\nSuccessfully resolved: ${resolvedCount} cell towers.\nFailed/Not found: ${failedCount}.`);
+      
+      // Refresh uploader notice & plot map
+      renderTowerDumpDashboard();
+    }
+    
+    async function fetchOpenCellIDCoords(mcc, mnc, lac, cid, token) {
+      if (!lac || !cid) {
+        throw new Error("Missing LAC or CID parameter for lookup");
+      }
+      const url = `https://opencellid.org/cell/get?key=${token}&mcc=${mcc}&mnc=${mnc}&lac=${lac}&cellid=${cid}&format=json`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`OpenCellID API error: ${response.statusText}`);
+      }
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      if (data.lat && data.lon) {
+        return {
+          lat: parseFloat(data.lat),
+          lng: parseFloat(data.lon)
+        };
+      }
+      return null;
+    }
   </script>
 
   <!-- Modals parsed before script correctly, no elements here -->
 </body>
-</html>
+</html>
