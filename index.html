@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -2905,6 +2904,7 @@
     let currentPage = 1;
     let pageSize = Number(pageSizeSel.value) || 25;
     let activeTab = 'data-table';
+    let currentTrafficThreshold = 0;
 
     function shortenTargetName(name) {
       if (!name) return '';
@@ -2947,6 +2947,56 @@
         }
       }
       return /^[0-9a-fA-F:]+$/.test(cleaned) && cleaned.split(':').length >= 2;
+    }
+
+    function compressIP(ip) {
+      if (!ip) return '';
+      ip = ip.trim();
+      if (!ip.includes(':')) return ip;
+      
+      let isBracketed = ip.startsWith('[') && ip.endsWith(']');
+      let cleanIP = isBracketed ? ip.slice(1, -1) : ip;
+      let parts = cleanIP.split(':');
+      
+      parts = parts.map(part => {
+        if (part === '') return '';
+        let parsed = parseInt(part, 16);
+        return isNaN(parsed) ? part : parsed.toString(16);
+      });
+      
+      let maxZeroStart = -1;
+      let maxZeroLen = 0;
+      let currentZeroStart = -1;
+      let currentZeroLen = 0;
+      
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i] === '0' || parts[i] === '') {
+          if (currentZeroLen === 0) currentZeroStart = i;
+          currentZeroLen++;
+        } else {
+          if (currentZeroLen > maxZeroLen) {
+            maxZeroLen = currentZeroLen;
+            maxZeroStart = currentZeroStart;
+          }
+          currentZeroLen = 0;
+        }
+      }
+      if (currentZeroLen > maxZeroLen) {
+        maxZeroLen = currentZeroLen;
+        maxZeroStart = currentZeroStart;
+      }
+      
+      if (maxZeroLen >= 2) {
+        let before = parts.slice(0, maxZeroStart).join(':');
+        let after = parts.slice(maxZeroStart + maxZeroLen).join(':');
+        let result = before + '::' + after;
+        if (isBracketed) return '[' + result + ']';
+        return result;
+      }
+      
+      let result = parts.join(':');
+      if (isBracketed) return '[' + result + ']';
+      return result;
     }
 
     function isInternalIP(ip) {
@@ -3102,6 +3152,7 @@
     }
 
     function processFile(fileId) {
+      currentTrafficThreshold = 0;
       const fileIndex = uploadedFiles.findIndex(f => f.id === fileId);
       if (fileIndex === -1) return;
       
@@ -4899,9 +4950,9 @@
                        onmouseover="this.style.background='rgba(0,212,255,0.07)'"
                        onmouseout="this.style.background='rgba(255,255,255,0.02)'">
             <div style="font-family:monospace;font-size:10.5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-              <span style="color:${sc};font-weight:700;">${c.src}</span>
+              <span style="color:${sc};font-weight:700;">${compressIP(c.src)}</span>
               <span style="color:#00d4ff;">→</span>
-              <span style="color:${dc};font-weight:700;">${c.dst}</span>
+              <span style="color:${dc};font-weight:700;">${compressIP(c.dst)}</span>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:#7b8fa8;">
               <span>${c.count} sessions</span>
@@ -4946,7 +4997,7 @@
                             border-radius:20px;border:1px solid rgba(30,144,255,0.2);font-size:10.5px;
                             color:#9fb6d3;pointer-events:none;white-space:nowrap;">
                   <i class="fas fa-mouse-pointer" style="color:#00d4ff;margin-right:5px;"></i>
-                  Hover / Click any node for details — Drag to move
+                  Hover / Double-click any node for details — Drag to move
                 </div>
               </div>
               <div style="display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden;">
@@ -4960,7 +5011,7 @@
                   <div id="node-details-content" style="display:flex;flex-direction:column;align-items:center;
                        text-align:center;color:#7b8fa8;font-size:11px;gap:5px;padding:8px 0;">
                     <i class="fas fa-mouse-pointer" style="font-size:22px;color:#00d4ff;opacity:0.5;"></i>
-                    <span>Hover or click an IP node to view its session data.</span>
+                    <span>Hover or double-click an IP node to view its session data.</span>
                   </div>
                 </div>
                 <!-- Top Connections -->
@@ -5024,14 +5075,18 @@
 
         function spreadPositions(items, xPos) {
           if (!items.length) return [];
-          const step = Math.max(72, (H2 - 80) / Math.max(items.length,1));
-          const startY = (H2 - step*(items.length-1)) / 2;
-          return items.map((ip,i) => ({ ip, x: xPos, y: startY + i*step }));
+          const step = Math.max(54, (H2 - 60) / Math.max(items.length, 1));
+          const startY = (H2 - step * (items.length - 1)) / 2;
+          return items.map((ip, i) => ({ ip, x: xPos, y: startY + i * step }));
         }
 
-        spreadPositions(srcOnly, W*0.18).forEach(n => graphNodes.push({ ...n, role:'source', color: isInternalIP(n.ip)?'#ffa500':'#00d4ff', traffic: topSources[n.ip]||0 }));
-        spreadPositions(dstOnly, W*0.82).forEach(n => graphNodes.push({ ...n, role:'dest',   color: isInternalIP(n.ip)?'#ffa500':'#ff4757', traffic: topDestinations[n.ip]||0 }));
-        spreadPositions(both,   W*0.50).forEach(n => graphNodes.push({ ...n, role:'both',   color: isInternalIP(n.ip)?'#ffa500':'#a855f7', traffic: (topSources[n.ip]||0)+(topDestinations[n.ip]||0) }));
+        const srcX = Math.max(185, W * 0.24);
+        const dstX = Math.min(W - 185, W * 0.76);
+        const midX = W * 0.50;
+
+        spreadPositions(srcOnly, srcX).forEach(n => graphNodes.push({ ...n, role:'source', color: isInternalIP(n.ip)?'#ffa500':'#00d4ff', traffic: topSources[n.ip]||0 }));
+        spreadPositions(dstOnly, dstX).forEach(n => graphNodes.push({ ...n, role:'dest',   color: isInternalIP(n.ip)?'#ffa500':'#ff4757', traffic: topDestinations[n.ip]||0 }));
+        spreadPositions(both,   midX).forEach(n => graphNodes.push({ ...n, role:'both',   color: isInternalIP(n.ip)?'#ffa500':'#a855f7', traffic: (topSources[n.ip]||0)+(topDestinations[n.ip]||0) }));
 
         // Build graph connections
         const graphIPs = new Set(graphNodes.map(n=>n.ip));
@@ -5046,9 +5101,44 @@
           else graphConns2.push({ src, dst, bytes, count:1, progress: Math.random() });
         });
 
+        // Maximum bandwidth on any link to scale thickness
+        const maxConnBytes = Math.max(...graphConns2.map(c => c.bytes), 1);
+
         let hovNode = null, dragN = null, dragOX=0, dragOY=0;
         let hlSrc=null, hlDst=null;
+        let selectedNode = null;
+        let downX = 0, downY = 0;
         window._graphHL = (s,d) => { hlSrc=s; hlDst=d; clearTimeout(window._graphHLT); window._graphHLT=setTimeout(()=>{hlSrc=null;hlDst=null;},3000); };
+
+        function updateNodeDetailsPanel(n) {
+          const det = document.getElementById('node-details-content');
+          if (!det) return;
+          if (n) {
+            const ip = n.ip;
+            const sess = filteredData.filter(r => (r[headerMap.sourceIP] || '').trim() === ip || (r[headerMap.destIP] || '').trim() === ip);
+            const tb = sess.reduce((a, r) => a + (headerMap.dataUp ? (parseInt(r[headerMap.dataUp]) || 0) : 0) + (headerMap.dataDown ? (parseInt(r[headerMap.dataDown]) || 0) : 0), 0);
+            const sp = new Set();
+            sess.forEach(r => {
+              if (isSuspiciousPort(parseInt(r[headerMap.sourcePort]))) sp.add(parseInt(r[headerMap.sourcePort]));
+              if (isSuspiciousPort(parseInt(r[headerMap.destPort]))) sp.add(parseInt(r[headerMap.destPort]));
+            });
+            const geo = geolocationCache[ip] || null;
+            det.style.textAlign = 'left';
+            det.innerHTML = `<div style="font-family:monospace;font-size:12px;font-weight:800;color:${n.color};word-break:break-all;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px;margin-bottom:6px;">${ip}</div>
+              <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:#c6d7ea;">
+                <div><span style="color:#7b8fa8;font-weight:600;">Role:</span> ${n.role === 'source' ? '🔵 Source (IA/Subscriber)' : (n.role === 'dest' ? '🔴 Destination (Server)' : '🟣 Both Src & Dst')}</div>
+                <div><span style="color:#7b8fa8;font-weight:600;">Type:</span> ${isInternalIP(ip) ? '🟠 Internal/Private' : (isIPv6(ip) ? 'IPv6' : 'IPv4 Public')}</div>
+                <div><span style="color:#7b8fa8;font-weight:600;">Sessions:</span> ${sess.length}</div>
+                <div><span style="color:#7b8fa8;font-weight:600;">Data:</span> <span style="color:#22c55e;font-weight:700;">${formatBytes(tb)}</span></div>
+                ${geo ? `<div><span style="color:#7b8fa8;font-weight:600;">Location:</span> ${geo.city || '?'}, ${geo.country || '?'}</div>` : ''}
+                ${sp.size > 0 ? `<div style="margin-top:4px;padding:5px 8px;background:rgba(255,71,87,0.1);border-radius:5px;border:1px solid rgba(255,71,87,0.2);color:#ff4757;font-size:10px;">⚠️ Suspicious ports: ${Array.from(sp).join(', ')}</div>` : '<div style="margin-top:4px;padding:4px 8px;background:rgba(50,205,50,0.07);border-radius:5px;border:1px solid rgba(50,205,50,0.18);color:#32cd32;font-size:10px;">✅ No suspicious ports</div>'}
+                <button onclick="showIpDetails('${ip}')" style="margin-top:5px;width:100%;padding:5px;background:rgba(0,212,255,0.12);color:#00d4ff;border:1px solid rgba(0,212,255,0.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-search-plus"></i> Full Details</button>
+              </div>`;
+          } else {
+            det.style.textAlign = 'center';
+            det.innerHTML = `<i class="fas fa-mouse-pointer" style="font-size:22px;color:#00d4ff;opacity:0.5;"></i><span style="font-size:11px;color:#7b8fa8;margin-top:4px;display:block;">Hover or click an IP node to view its session data.</span>`;
+          }
+        }
 
         function nodeAt(mx,my) { for(const n of graphNodes) if(Math.hypot(n.x-mx,n.y-my)<NODE_R+10) return n; return null; }
 
@@ -5074,6 +5164,19 @@
           // Glow ring
           ctx2.beginPath(); ctx2.arc(n.x,n.y,r+9,0,Math.PI*2);
           ctx2.fillStyle='transparent'; ctx2.shadowBlur=isHov?28:14; ctx2.shadowColor=n.color; ctx2.fill();
+          
+          // Target dashed outer concentric ring for hover
+          if (isHov) {
+            ctx2.save();
+            ctx2.strokeStyle = n.color;
+            ctx2.lineWidth = 1.5;
+            ctx2.setLineDash([3, 3]);
+            ctx2.beginPath();
+            ctx2.arc(n.x, n.y, r + 6, 0, Math.PI * 2);
+            ctx2.stroke();
+            ctx2.restore();
+          }
+
           // Node fill
           ctx2.beginPath(); ctx2.arc(n.x,n.y,r,0,Math.PI*2);
           ctx2.fillStyle=n.color; ctx2.shadowBlur=isHov?22:8; ctx2.shadowColor=n.color; ctx2.fill(); ctx2.shadowBlur=0;
@@ -5082,16 +5185,33 @@
           // Role letter
           ctx2.fillStyle=n.color; ctx2.font=`bold ${r*0.5}px 'Space Grotesk',sans-serif`; ctx2.textAlign='center'; ctx2.textBaseline='middle';
           ctx2.fillText(n.role==='source'?'S':(n.role==='dest'?'D':'B'),n.x,n.y);
-          // IP label pill below
-          const ly2=n.y+r+6+12;
-          ctx2.font=isHov?'bold 11px monospace':'10px monospace';
-          const tw=ctx2.measureText(n.ip).width,lw2=tw+12,lh2=17;
-          const lxx=n.x-lw2/2,lyy=ly2-lh2/2;
-          ctx2.fillStyle='rgba(6,11,19,0.88)'; ctx2.strokeStyle=n.color; ctx2.lineWidth=isHov?1.5:1;
-          ctx2.beginPath(); if(ctx2.roundRect){ctx2.roundRect(lxx,lyy,lw2,lh2,4);}else{ctx2.rect(lxx,lyy,lw2,lh2);}
+          
+          // Compressed IP Label (shifted left/right dynamically)
+          const displayIP = compressIP(n.ip);
+          ctx2.font = isHov ? 'bold 10.5px monospace' : '10px monospace';
+          const tw = ctx2.measureText(displayIP).width, lw2 = tw + 12, lh2 = 17;
+          
+          let lxx, lyy;
+          if (n.role === 'source') {
+            lxx = n.x - r - 10 - lw2;
+            lyy = n.y - lh2 / 2;
+          } else if (n.role === 'dest') {
+            lxx = n.x + r + 10;
+            lyy = n.y - lh2 / 2;
+          } else {
+            lxx = n.x - lw2 / 2;
+            lyy = n.y + r + 8;
+          }
+          
+          ctx2.fillStyle = 'rgba(6,11,19,0.88)'; ctx2.strokeStyle = n.color; ctx2.lineWidth = isHov ? 1.5 : 1;
+          ctx2.beginPath();
+          if (ctx2.roundRect) { ctx2.roundRect(lxx, lyy, lw2, lh2, 4); }
+          else { ctx2.rect(lxx, lyy, lw2, lh2); }
           ctx2.fill(); ctx2.stroke();
-          ctx2.fillStyle=isHov?'#ffffff':'#c6d7ea'; ctx2.textAlign='center'; ctx2.textBaseline='middle';
-          ctx2.fillText(n.ip,n.x,ly2);
+          
+          ctx2.fillStyle = isHov ? '#ffffff' : '#c6d7ea'; ctx2.textAlign = 'left'; ctx2.textBaseline = 'middle';
+          ctx2.fillText(displayIP, lxx + 6, lyy + lh2 / 2);
+
           // Role badge above
           const role2=n.role==='source'?'SRC':(n.role==='dest'?'DST':'SRC+DST');
           ctx2.font='bold 8.5px sans-serif'; const rw=ctx2.measureText(role2).width+10,rh=13;
@@ -5112,31 +5232,62 @@
           for(let gx=0;gx<W;gx+=40){ctx2.beginPath();ctx2.moveTo(gx,0);ctx2.lineTo(gx,H2);ctx2.stroke();}
           for(let gy=0;gy<H2;gy+=40){ctx2.beginPath();ctx2.moveTo(0,gy);ctx2.lineTo(W,gy);ctx2.stroke();}
           ctx2.restore();
-          // Column separators
+          // Column separators and titles
           ctx2.save(); ctx2.strokeStyle='rgba(0,212,255,0.06)'; ctx2.lineWidth=1; ctx2.setLineDash([4,6]);
-          ctx2.beginPath();ctx2.moveTo(W*0.35,20);ctx2.lineTo(W*0.35,H2-20);ctx2.stroke();
-          ctx2.beginPath();ctx2.moveTo(W*0.65,20);ctx2.lineTo(W*0.65,H2-20);ctx2.stroke();
+          const sepLeft = (srcX + midX) / 2;
+          const sepRight = (midX + dstX) / 2;
+          ctx2.beginPath();ctx2.moveTo(sepLeft,20);ctx2.lineTo(sepLeft,H2-20);ctx2.stroke();
+          ctx2.beginPath();ctx2.moveTo(sepRight,20);ctx2.lineTo(sepRight,H2-20);ctx2.stroke();
           ctx2.setLineDash([]); ctx2.font='bold 9px sans-serif'; ctx2.textAlign='center';
-          ctx2.fillStyle='rgba(0,212,255,0.3)'; ctx2.fillText('SOURCE IPs (IA)',W*0.18,16);
-          ctx2.fillStyle='rgba(168,85,247,0.3)'; ctx2.fillText('SHARED',W*0.5,16);
-          ctx2.fillStyle='rgba(255,71,87,0.3)'; ctx2.fillText('DESTINATION IPs',W*0.82,16);
+          ctx2.fillStyle='rgba(0,212,255,0.3)'; ctx2.fillText('SOURCE IPs (IA)',srcX,16);
+          ctx2.fillStyle='rgba(168,85,247,0.3)'; ctx2.fillText('SHARED',midX,16);
+          ctx2.fillStyle='rgba(255,71,87,0.3)'; ctx2.fillText('DESTINATION IPs',dstX,16);
           ctx2.restore();
           // Edges
           graphConns2.forEach(conn => {
             const sn=graphNodes.find(n=>n.ip===conn.src), dn=graphNodes.find(n=>n.ip===conn.dst);
             if(!sn||!dn) return;
             const isHL=conn.src===hlSrc&&conn.dst===hlDst;
-            const isHovConn=hovNode&&(hovNode.ip===conn.src||hovNode.ip===conn.dst);
-            drawEdge(sn.x,sn.y,dn.x,dn.y,isHL?'#ffa500':sn.color,isHL?0.85:(isHovConn?0.55:0.17),isHL?2.5:(isHovConn?2:1.2));
-            // Data packet
+            const isHovConn=(hovNode && (hovNode.ip===conn.src||hovNode.ip===conn.dst)) ||
+                             (selectedNode && (selectedNode.ip===conn.src||selectedNode.ip===conn.dst));
+            
+            // Scaled thickness based on data bandwidth
+            const lineThickness = 1.2 + (conn.bytes / maxConnBytes) * 4.8;
+            
+            drawEdge(sn.x,sn.y,dn.x,dn.y,isHL?'#ffa500':sn.color,isHL?0.85:(isHovConn?0.55:0.17),isHL?2.8:(isHovConn?lineThickness+0.8:lineThickness));
+            
+            // Bandwidth label in the middle of connection if hovered or high-lighted
+            if (isHovConn || isHL) {
+              const mx = (sn.x + dn.x) / 2;
+              const my = (sn.y + dn.y) / 2;
+              ctx2.save();
+              ctx2.font = 'bold 9px monospace';
+              const txt = formatBytes(conn.bytes);
+              const tw = ctx2.measureText(txt).width;
+              const th = 12;
+              
+              ctx2.fillStyle = 'rgba(6, 11, 19, 0.9)';
+              ctx2.strokeStyle = isHL ? '#ffa500' : sn.color;
+              ctx2.lineWidth = 1;
+              ctx2.beginPath();
+              if (ctx2.roundRect) { ctx2.roundRect(mx - tw/2 - 4, my - th/2, tw + 8, th, 3); }
+              else { ctx2.rect(mx - tw/2 - 4, my - th/2, tw + 8, th); }
+              ctx2.fill(); ctx2.stroke();
+              
+              ctx2.fillStyle = '#ffffff'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle';
+              ctx2.fillText(txt, mx, my);
+              ctx2.restore();
+            }
+
+            // Data packet animation
             conn.progress=(conn.progress+0.006)%1;
             const px=sn.x+(dn.x-sn.x)*conn.progress,py=sn.y+(dn.y-sn.y)*conn.progress;
             ctx2.save(); ctx2.beginPath(); ctx2.arc(px,py,isHovConn?4:2.5,0,Math.PI*2);
             ctx2.fillStyle=isHL?'#ffa500':sn.color; ctx2.globalAlpha=isHovConn?0.9:0.5; ctx2.shadowBlur=8; ctx2.shadowColor=sn.color; ctx2.fill(); ctx2.restore();
           });
           // Nodes
-          graphNodes.filter(n=>!hovNode||n.ip!==hovNode.ip).forEach(n=>drawGraphNode(n,false));
-          if(hovNode) drawGraphNode(hovNode,true);
+          graphNodes.filter(n=>!hovNode||n.ip!==hovNode.ip).forEach(n=>drawGraphNode(n, n === selectedNode));
+          if(hovNode) drawGraphNode(hovNode, true);
           graphAnimationId = requestAnimationFrame(animateGraph);
         }
         animateGraph();
@@ -5149,38 +5300,36 @@
           canvas.style.cursor=found?'pointer':'default';
           if(found!==hovNode){
             hovNode=found;
-            const det=document.getElementById('node-details-content');
-            if(!det) return;
-            if(hovNode){
-              const ip=hovNode.ip;
-              const sess=filteredData.filter(r=>(r[headerMap.sourceIP]||'').trim()===ip||(r[headerMap.destIP]||'').trim()===ip);
-              const tb=sess.reduce((a,r)=>a+(headerMap.dataUp?(parseInt(r[headerMap.dataUp])||0):0)+(headerMap.dataDown?(parseInt(r[headerMap.dataDown])||0):0),0);
-              const sp=new Set(); sess.forEach(r=>{if(isSuspiciousPort(parseInt(r[headerMap.sourcePort])))sp.add(parseInt(r[headerMap.sourcePort]));if(isSuspiciousPort(parseInt(r[headerMap.destPort])))sp.add(parseInt(r[headerMap.destPort]));});
-              const geo=geolocationCache[ip]||null;
-              det.style.textAlign='left';
-              det.innerHTML=`<div style="font-family:monospace;font-size:12px;font-weight:800;color:${hovNode.color};word-break:break-all;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px;margin-bottom:6px;">${ip}</div>
-                <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:#c6d7ea;">
-                  <div><span style="color:#7b8fa8;font-weight:600;">Role:</span> ${hovNode.role==='source'?'🔵 Source (IA/Subscriber)':(hovNode.role==='dest'?'🔴 Destination (Server)':'🟣 Both Src & Dst')}</div>
-                  <div><span style="color:#7b8fa8;font-weight:600;">Type:</span> ${isInternalIP(ip)?'🟠 Internal/Private':(isIPv6(ip)?'IPv6':'IPv4 Public')}</div>
-                  <div><span style="color:#7b8fa8;font-weight:600;">Sessions:</span> ${sess.length}</div>
-                  <div><span style="color:#7b8fa8;font-weight:600;">Data:</span> <span style="color:#22c55e;font-weight:700;">${formatBytes(tb)}</span></div>
-                  ${geo?`<div><span style="color:#7b8fa8;font-weight:600;">Location:</span> ${geo.city||'?'}, ${geo.country||'?'}</div>`:''}
-                  ${sp.size>0?`<div style="margin-top:4px;padding:5px 8px;background:rgba(255,71,87,0.1);border-radius:5px;border:1px solid rgba(255,71,87,0.2);color:#ff4757;font-size:10px;">⚠️ Suspicious ports: ${Array.from(sp).join(', ')}</div>`:'<div style="margin-top:4px;padding:4px 8px;background:rgba(50,205,50,0.07);border-radius:5px;border:1px solid rgba(50,205,50,0.18);color:#32cd32;font-size:10px;">✅ No suspicious ports</div>'}
-                  <button onclick="showIpDetails('${ip}')" style="margin-top:5px;width:100%;padding:5px;background:rgba(0,212,255,0.12);color:#00d4ff;border:1px solid rgba(0,212,255,0.3);border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-search-plus"></i> Full Details</button>
-                </div>`;
-            } else {
-              det.style.textAlign='center';
-              det.innerHTML=`<i class="fas fa-mouse-pointer" style="font-size:22px;color:#00d4ff;opacity:0.5;"></i><span style="font-size:11px;color:#7b8fa8;margin-top:4px;display:block;">Hover or click an IP node to view its session data.</span>`;
+            if(!selectedNode) {
+              updateNodeDetailsPanel(hovNode);
             }
           }
         });
         canvas.addEventListener('mousedown', e => {
           const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+          downX = e.clientX;
+          downY = e.clientY;
           const f=nodeAt(mx,my); if(f){dragN=f;dragOX=f.x-mx;dragOY=f.y-my;}
         });
-        canvas.addEventListener('mouseup', ()=>{ dragN=null; });
+        canvas.addEventListener('mouseup', e => {
+          dragN=null;
+          const upX = e.clientX;
+          const upY = e.clientY;
+          const dist = Math.hypot(upX - downX, upY - downY);
+          if (dist < 5) {
+            const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+            const clickedNode = nodeAt(mx,my);
+            if (clickedNode) {
+              selectedNode = clickedNode;
+              updateNodeDetailsPanel(selectedNode);
+            } else {
+              selectedNode = null;
+              updateNodeDetailsPanel(null);
+            }
+          }
+        });
         canvas.addEventListener('mouseleave', ()=>{ dragN=null; hovNode=null; });
-        canvas.addEventListener('click', e => {
+        canvas.addEventListener('dblclick', e => {
           const rect=canvas.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
           const f=nodeAt(mx,my); if(f) showIpDetails(f.ip);
         });
@@ -5299,14 +5448,91 @@
       }
     }
 
-    // Enhance traffic patterns visualization with scrollable hourly telemetry
-    function generateTrafficPatterns() {
+    // Interactive hardware-command-style traffic telemetry control center
+    function highlightTelemetryCol(el) {
+      const divs = el.querySelectorAll('div > div');
+      divs.forEach(div => {
+        if (div.style.opacity === '1') {
+          div.style.transform = 'scale(1.22)';
+        }
+      });
+    }
+
+    function unhighlightTelemetryCol(el) {
+      const divs = el.querySelectorAll('div > div');
+      divs.forEach(div => {
+        div.style.transform = 'none';
+      });
+    }
+
+    function generateTrafficPatterns(threshold = currentTrafficThreshold, isInitial = false) {
+      currentTrafficThreshold = threshold;
       const trafficArea = document.getElementById('traffic-patterns-area');
       if (!trafficArea) return;
       if (!headerMap || Object.keys(headerMap).length === 0) return;
 
+      // Find max session size for slider calibration
+      let maxSessionSize = 0;
+      filteredData.forEach(row => {
+        const up = headerMap.dataUp ? (parseInt(row[headerMap.dataUp]) || 0) : 0;
+        const dn = headerMap.dataDown ? (parseInt(row[headerMap.dataDown]) || 0) : 0;
+        if (up + dn > maxSessionSize) maxSessionSize = up + dn;
+      });
+      const maxMB = Math.max(10, Math.ceil(maxSessionSize / (1024 * 1024)));
+
+      // If the area is empty or it's an initial render, draw the full template structure
+      if (!document.getElementById('traffic-tuner-container') || isInitial) {
+        trafficArea.innerHTML = `
+          <div style="text-align:left;max-width:900px;margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+            <h3 style="color:#00d4ff;margin:0;display:flex;align-items:center;gap:10px;font-size:16px;">
+              <i class="fas fa-chart-line"></i> Tactical Traffic Telemetry Command
+            </h3>
+            
+            <!-- Dynamic Telemetry Threshold Tuner -->
+            <div id="traffic-tuner-container"></div>
+            
+            <!-- Real-time Metrics HUD Grid -->
+            <div id="traffic-metrics-container"></div>
+            
+            <h4 style="color:#00d4ff;margin:0;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;">
+              <i class="fas fa-network-wired"></i> 24-Hour Telemetry Frequency Distribution Grid
+            </h4>
+            
+            <!-- EQ Stack LED Chart -->
+            <div id="traffic-chart-container"></div>
+          </div>
+        `;
+        
+        // Draw the tuner slider
+        const tunerContainer = document.getElementById('traffic-tuner-container');
+        tunerContainer.innerHTML = `
+          <div style="background: rgba(10, 15, 26, 0.85); border: 1.5px solid rgba(0, 212, 255, 0.22); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:700; color:#00d4ff; text-transform:uppercase; letter-spacing:0.8px;">Diagnostic Bandwidth Tuner</span>
+              <span style="font-size:11px; color:#7b8fa8;">Isolate high-load data nodes by sliding to filter background network traffic.</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; flex: 1; max-width: 450px;">
+              <input type="range" id="traffic-threshold-slider" min="0" max="${maxMB}" value="${Math.ceil(threshold / (1024*1024))}" style="flex:1; cursor:pointer;" />
+              <span id="traffic-threshold-val" style="font-family:monospace; font-size:12px; font-weight:700; color:#50fa7b; border: 1px solid rgba(80,250,123,0.3); background: rgba(80,250,123,0.08); padding: 4px 10px; border-radius: 6px; min-width: 85px; text-align: center;">${formatBytes(threshold)}</span>
+            </div>
+          </div>
+        `;
+
+        // Wire slider input event
+        const slider = document.getElementById('traffic-threshold-slider');
+        slider.addEventListener('input', (e) => {
+          const valMB = Number(e.target.value);
+          const bytes = valMB * 1024 * 1024;
+          document.getElementById('traffic-threshold-val').textContent = formatBytes(bytes);
+          generateTrafficPatterns(bytes, false);
+        });
+      }
+
+      // Process hourly data
       const hourlyTraffic = Array(24).fill(0);
       const hourlySessions = Array(24).fill(0);
+      let totalTrafficFiltered = 0;
+      let totalSessionsFiltered = 0;
 
       filteredData.forEach(row => {
         const timestamp = row[headerMap.timestamp] || '';
@@ -5314,9 +5540,13 @@
         const dataDown = headerMap.dataDown ? (parseInt(row[headerMap.dataDown]) || 0) : 0;
         const totalData = dataUp + dataDown;
 
+        if (totalData < threshold) return;
+
+        totalTrafficFiltered += totalData;
+        totalSessionsFiltered++;
+
         if (timestamp) {
           try {
-            // Flexible match for standard times: either '2024-10-28 10:08:39' or '28/10/2024 10:08:39'
             const timeMatch = timestamp.match(/(?:\s|T)(\d{2}):(\d{2}):(\d{2})/);
             if (timeMatch) {
               const hour = parseInt(timeMatch[1]);
@@ -5341,33 +5571,99 @@
       });
 
       const maxTrafficValue = Math.max(...hourlyTraffic.filter(v => v > 0), 1);
+      const averageHourTraffic = totalTrafficFiltered / 24;
 
-      trafficArea.innerHTML = `
-        <div style="text-align:left;max-width:800px;margin:0 auto">
-          <h3 style="color:#00d4ff;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
-            <i class="fas fa-hourglass-half"></i> Traffic Temporal Patterns
-          </h3>
-          
-          <div style="padding:20px;background:linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,100,255,0.05));border-radius:12px;border:1px solid rgba(0,212,255,0.25);margin-bottom:24px;box-shadow:0 8px 16px rgba(0,0,0,0.15)">
-            <div style="font-size:20px;font-weight:800;color:#00d4ff;margin-bottom:8px">Peak Operational Hour: ${String(peakHour).padStart(2,'0')}:00 - ${String(peakHour+1).padStart(2,'0')}:00</div>
-            <div style="font-size:14px;color:#c6d7ea">${formatBytes(maxTraffic)} transferred across ${hourlySessions[peakHour]} connections during peak hour</div>
+      // Update metrics container
+      const metricsContainer = document.getElementById('traffic-metrics-container');
+      const loadStatus = maxTraffic > 10 * 1024 * 1024 * 1024 ? 'CRITICAL LOAD' : 'OPTIMAL LOAD';
+      const loadColor = maxTraffic > 10 * 1024 * 1024 * 1024 ? '#ff4757' : '#50fa7b';
+      const loadBg = maxTraffic > 10 * 1024 * 1024 * 1024 ? 'rgba(255,71,87,0.06)' : 'rgba(80,250,123,0.06)';
+      const loadBorder = maxTraffic > 10 * 1024 * 1024 * 1024 ? 'rgba(255,71,87,0.18)' : 'rgba(80,250,123,0.18)';
+
+      metricsContainer.innerHTML = `
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; width:100%;">
+          <div class="summary-card" style="--card-accent:#00d4ff; background:rgba(12, 20, 35, 0.7); border:1px solid rgba(0, 212, 255, 0.18);">
+            <div class="card-icon" style="color:#00d4ff;"><i class="fas fa-bolt"></i></div>
+            <div class="value" style="font-size:18px; color:#ffffff;">${String(peakHour).padStart(2,'0')}:00 - ${String(peakHour+1).padStart(2,'0')}:00</div>
+            <div class="label" style="color:#7b8fa8; font-size:10px;">Peak Activity Period</div>
+            <div style="font-size:11px; color:#00d4ff; font-weight:700; margin-top:2px;">${formatBytes(maxTraffic)} Transferred</div>
           </div>
-          
-          <h4 style="color:#00d4ff;margin-bottom:16px;font-weight:700">24-Hour Traffic Distribution Grid</h4>
-          
-          <div style="display:flex; align-items:flex-end; justify-content:space-between; height:240px; padding:24px 16px 12px 16px; background:rgba(0,0,0,0.3); border-radius:12px; border:1px solid rgba(0,212,255,0.15)">
-            ${hourlyTraffic.map((traffic, hour) => {
-              const heightPercentage = Math.max(2, Math.min(100, (traffic / maxTrafficValue) * 160));
-              return `
-                <div style="display:flex; flex-direction:column; align-items:center; flex:1; gap:8px;">
-                  <div style="width:14px; height:${heightPercentage}px; background:linear-gradient(to top, #00d4ff, #0fa8ff); border-radius:4px; box-shadow: 0 0 10px rgba(0,212,255,0.35); transition:all 0.3s ease; cursor:pointer;" 
-                       title="Hour: ${String(hour).padStart(2,'0')}:00 - ${String(hour+1).padStart(2,'0')}:00\nData Transfer: ${formatBytes(traffic)}\nTotal Connections: ${hourlySessions[hour]}"></div>
-                  <span style="font-size:10px; color:#9fb6d3; font-weight:600; font-family:monospace;">${String(hour).padStart(2, '0')}</span>
-                </div>
-              `;
-            }).join('')}
+          <div class="summary-card" style="--card-accent:#a855f7; background:rgba(12, 20, 35, 0.7); border:1px solid rgba(168, 85, 247, 0.18);">
+            <div class="card-icon" style="color:#a855f7;"><i class="fas fa-chart-area"></i></div>
+            <div class="value" style="font-size:18px; color:#ffffff;">${formatBytes(averageHourTraffic)} / hr</div>
+            <div class="label" style="color:#7b8fa8; font-size:10px;">Average Telemetry load</div>
+            <div style="font-size:11px; color:#a855f7; font-weight:700; margin-top:2px;">Total: ${formatBytes(totalTrafficFiltered)}</div>
           </div>
-          <div style="text-align:center; font-size:11px; color:#9fb6d3; margin-top:8px;">(Hover over any bar to view exact bytes and session count)</div>
+          <div class="summary-card" style="--card-accent:${loadColor}; background:${loadBg}; border:1px solid ${loadBorder};">
+            <div class="card-icon" style="color:${loadColor};"><i class="fas fa-shield-alt"></i></div>
+            <div class="value" style="font-size:18px; color:${loadColor}; font-weight:800; letter-spacing:0.5px;">${loadStatus}</div>
+            <div class="label" style="color:#7b8fa8; font-size:10px;">Diagnostics Load Status</div>
+            <div style="font-size:11px; color:#e2e8f0; font-weight:600; margin-top:2px;">${totalSessionsFiltered} Connections Analyzed</div>
+          </div>
+        </div>
+      `;
+
+      // Draw the EQ stack bar chart
+      const chartContainer = document.getElementById('traffic-chart-container');
+      const segmentsCount = 12;
+
+      const barsHTML = hourlyTraffic.map((traffic, hour) => {
+        const activeSegments = maxTrafficValue > 0 ? Math.round((traffic / maxTrafficValue) * segmentsCount) : 0;
+        
+        let segmentsHTML = '';
+        for (let s = segmentsCount - 1; s >= 0; s--) {
+          const isActive = s < activeSegments;
+          let color = 'rgba(30, 41, 59, 0.4)'; // inactive dim color
+          let shadow = 'none';
+          let opacity = 0.35;
+          
+          if (isActive) {
+            opacity = 1;
+            if (s < 6) { // Bottom half: Neon Cyan
+              color = '#00d4ff';
+              shadow = '0 0 6px rgba(0, 212, 255, 0.7)';
+            } else if (s < 9) { // Middle: Purple
+              color = '#a855f7';
+              shadow = '0 0 6px rgba(168, 85, 247, 0.7)';
+            } else { // Top: Crimson/Red
+              color = '#ff4757';
+              shadow = '0 0 6px rgba(255, 71, 87, 0.7)';
+            }
+          }
+          
+          segmentsHTML += `
+            <div style="width: 100%; height: 8px; background: ${color}; border-radius: 1.5px; opacity: ${opacity}; box-shadow: ${shadow}; transition: all 0.2s ease;"></div>
+          `;
+        }
+
+        return `
+          <div class="telemetry-bar-col" style="display:flex; flex-direction:column; align-items:center; flex:1; gap:3px; cursor:pointer;" 
+               title="Hour: ${String(hour).padStart(2,'0')}:00 - ${String(hour+1).padStart(2,'0')}:00&#10;Data Transfer: ${formatBytes(traffic)}&#10;Total Connections: ${hourlySessions[hour]}"
+               onmouseover="highlightTelemetryCol(this)" onmouseout="unhighlightTelemetryCol(this)">
+            <div style="display:flex; flex-direction:column; gap:3.5px; width:18px;">
+              ${segmentsHTML}
+            </div>
+            <span style="font-size:9.5px; color:#9fb6d3; font-weight:700; font-family:monospace; margin-top:10px;">${String(hour).padStart(2, '0')}</span>
+          </div>
+        `;
+      }).join('');
+
+      chartContainer.innerHTML = `
+        <div style="background:rgba(10, 15, 26, 0.75); border:1.5px solid rgba(0, 212, 255, 0.18); border-radius:12px; padding: 24px 20px 16px 20px; box-shadow: var(--app-panel-shadow); display:flex; flex-direction:column; gap:16px;">
+          <!-- EQ Chart Board -->
+          <div style="display:flex; align-items:stretch; justify-content:space-between; height:185px; position:relative;">
+            <!-- Horizontal decibel background scale grid lines -->
+            <div style="position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; opacity:0.12;">
+              <div style="border-top:1.5px dashed #ff4757; width:100%; height:0; position:relative;"><span style="position:absolute; top:-6px; right:0; font-size:8px; color:#ff4757; font-family:monospace; font-weight:700;">PEAK OVERCLOCK</span></div>
+              <div style="border-top:1.5px dashed #a855f7; width:100%; height:0; position:relative;"><span style="position:absolute; top:-6px; right:0; font-size:8px; color:#a855f7; font-family:monospace; font-weight:700;">ELEVATED LIMIT</span></div>
+              <div style="border-top:1.5px dashed #00d4ff; width:100%; height:0; position:relative;"><span style="position:absolute; top:-6px; right:0; font-size:8px; color:#00d4ff; font-family:monospace; font-weight:700;">OPTIMAL BASE</span></div>
+            </div>
+            ${barsHTML}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.06); padding-top:10px; font-size:11px; color:#7b8fa8;">
+            <span><i class="fas fa-info-circle" style="color:#00d4ff;"></i> Hover over LED frequency bars to retrieve exact telemetry diagnostics.</span>
+            <span style="font-family:monospace; font-weight:700; color:#50fa7b;">ACTIVE TELEMETRY LOAD LEVEL</span>
+          </div>
         </div>
       `;
     }
@@ -8790,6 +9086,22 @@
       }
       return null;
     }
+
+    // Protect source code by disabling context menu (Right Click)
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // Block keyboard shortcuts for DevTools and source viewing
+    document.addEventListener('keydown', (e) => {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'C' || e.key === 'c' || e.key === 'J' || e.key === 'j')) ||
+        (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's'))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    });
   </script>
 
   <!-- Modals parsed before script correctly, no elements here -->
